@@ -1,0 +1,37 @@
+% LTD-ATTACK | Table 2 | APPROVED / LOCKED
+% Requires booktabs, tabularx, array. Publication references to be linked
+% to the final manuscript bibliography; years follow the release audit.
+% Evidence: SCIENTIFIC_CLOSEOUT_20261113.md; PUBLICATION_RELEASE_REVIEW_20261113.md;
+% SOTA_ADAPTED_METHOD_VALIDITY_AUDIT_20261112.md; final author-source adapters.
+\begin{table*}[t]
+\centering
+\caption{Source-adapted baseline implementations and material deviations from their reference methods.}
+\label{tab:baseline_adaptations}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Baseline} & \textbf{Input representation} & \textbf{Author-source components retained} & \textbf{Material adaptations and limitations} \\
+\midrule
+DF (2018) & Packet direction; 5,000 positions & DFNet convolutional classifier & Keras compatibility and adapted training hyperparameters. \\
+\addlinespace
+Var-CNN (2019) & Packet direction; 5,000 positions & Directional ResNet18 branch & Direction-only variant; timing and metadata components not evaluated. \\
+\addlinespace
+Tik-Tok (2020) & Directional timing; 5,000 positions & ConvNet and directional-timing representation & Keras compatibility; trace representation and training hyperparameters adapted. \\
+\addlinespace
+NetCLR (2023) & Packet direction; 5,000 positions & DFsimCLR, DFNet and NetAugment & Historical-only pretraining; 100 epochs and batch 64 vs. notebook epoch parameter 401 and batch 256; outgoing burst CDF indexing corrected. \\
+\addlinespace
+Swallow (2025) & CIF; $2\times1{,}000$ & CIF, ResNet18, BYOL and author augmentations & BNtrain v2: upstream target training mode restored; 100 vs. 200 pretraining epochs, batch 32 vs. 512; aggregation-loop fix and reduced augmentation regimen. \\
+\addlinespace
+WFCAT (2026) & IAT histograms; $18\times1{,}800$ & WFCAT network and upstream IAT transform & 30 vs. 50 maximum epochs; batch 16 vs. 64; acquisition timestamp-unit provenance remains unresolved. \\
+\addlinespace
+RoFiRe (2026) & Directional timing; 5,000 positions & DFVarNet, RMSNorm and DyWin augmentation & DyWin $10\times$ vs. $200\times$ upstream default; five historical source traces per class for augmentation. \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Note:} All seven baselines use author-derived source, a 65-class closed-world task, chronological historical-only fitting and selection, and frozen evaluation on the same aligned internal and future cohorts. The supervised refit uses the 57,916-trace development corpus with the selected training configuration; pretraining and augmentation are method-specific. One seed per baseline is reported. No evaluation-cohort observations are used for fitting or selection in the reported runs. These are source-adapted comparisons, not paper-exact reproductions. IAT denotes inter-arrival time; CDF, cumulative distribution function. WFCAT is dated by its 2026 journal issue (online 2025). The collapsed Swallow v1 run is excluded; only BNtrain v2 is reported.
+\end{minipage}
+\end{table*}
