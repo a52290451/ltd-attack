@@ -1,0 +1,34 @@
+% LTD-ATTACK | Table 3 | APPROVED / LOCKED
+% Requires booktabs. Values are scaled from source precision.
+\begin{table*}[t]
+\centering
+\caption{Performance of LTD-ATTACK and seven source-adapted baselines on the frozen internal and future evaluation cohorts.}
+\label{tab:main_performance}
+\smallskip
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Internal evaluation ($n=14{,}687$)} & \multicolumn{4}{c}{Future evaluation ($n=18{,}543$)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Model & Acc. & Macro-F1 & Top-5 & MRR $\times$100 & Acc. & Macro-F1 & Top-5 & MRR $\times$100 \\
+\midrule
+LTD-Hybrid & \textbf{97.44} & \textbf{97.38} & \textbf{99.82} & \textbf{98.53} & \textbf{49.45} & \textbf{49.26} & 80.56 & \textbf{63.06} \\
+Var-CNN (direction-only) & 91.37 & 91.31 & 98.75 & 94.62 & 44.55 & 42.99 & \textbf{80.98} & 60.21 \\
+LTD-Micro & 95.00 & 94.82 & 99.02 & 96.85 & 43.12 & 44.14 & 72.39 & 56.15 \\
+RoFiRe (DyWin $10\times$) & 94.21 & 94.14 & 99.28 & 96.45 & 40.57 & 38.59 & 74.21 & 55.40 \\
+DF & 93.65 & 93.62 & 99.09 & 96.07 & 39.23 & 38.01 & 74.85 & 54.85 \\
+NetCLR & 93.03 & 92.97 & 99.16 & 95.72 & 28.65 & 26.62 & 65.73 & 45.43 \\
+Swallow (BNtrain v2) & 92.61 & 92.46 & 98.48 & 95.18 & 26.62 & 26.14 & 57.34 & 41.08 \\
+LTD-Macro & 84.07 & 83.95 & 98.52 & 90.39 & 22.30 & 18.33 & 57.99 & 38.65 \\
+Tik-Tok & 93.99 & 93.95 & 99.17 & 96.27 & 17.68 & 16.07 & 50.71 & 33.18 \\
+WFCAT (IAT) & 94.08 & 93.58 & 98.75 & 96.15 & 3.72 & 2.82 & 14.21 & 10.96 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Note:} Accuracy (Acc.), macro-F1 and top-5 accuracy are percentages; MRR is mean reciprocal rank multiplied by 100. Bold denotes the highest observed value in each column, not statistical significance. Rows are ordered by future top-1 accuracy. All models use their respective frozen development-refit checkpoints in both cohorts (65 website labels; 11 and 16 capture days, respectively). Baseline results are source-adapted, not published headline values. The evaluation is retrospective; full-historical-refit LTD results are excluded from this comparison.
+\end{minipage}
+\end{table*}
