@@ -1,0 +1,56 @@
+% LTD-ATTACK | Table 6 | APPROVED / LOCKED (editorial; 2026-12-06)
+% Sources: 10C_manifest.json, 10C_mechanistic_summary.csv,
+% 10C_mechanistic_bootstrap.csv, 10C_rescue_analysis.csv.
+% Requires booktabs. Focal contrasts only; other contrasts remain supplementary.
+\begin{table*}[t]
+\centering
+\caption{Component ablation and branch-substitution results on Dataset B (18,543 traces, 16 capture days, 65 sites).}
+\label{tab:component_ablation}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.13}
+\textbf{(a) Absolute performance}\\[3pt]
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Development refit (D)} & \multicolumn{4}{c}{Full historical refit (F)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Configuration & Acc. & Macro-F1 & Top-5 & MRR & Acc. & Macro-F1 & Top-5 & MRR \\
+\midrule
+LTD-Hybrid & 49.45 & \textbf{49.26} & 80.56 & 63.06 & 30.24 & \textbf{28.75} & 68.34 & 47.26 \\
+LTD-Micro & 43.12 & 44.14 & 72.39 & 56.15 & 22.20 & 20.65 & 52.51 & 36.16 \\
+\addlinespace[2pt]
+Hybrid without LTD & 49.16 & 49.11 & \textbf{81.26} & 63.27 & 27.91 & 26.23 & 66.28 & 45.21 \\
+Hybrid without XGB & 44.66 & 45.79 & 72.24 & 57.33 & 24.79 & 23.93 & 57.28 & 39.94 \\
+\addlinespace[2pt]
+Micro + XGB & \textbf{49.70} & 48.56 & 80.67 & \textbf{63.32} & \textbf{30.99} & 28.59 & \textbf{68.81} & \textbf{47.89} \\
+Micro + LTD & 36.23 & 37.55 & 61.90 & 48.56 & 24.86 & 23.24 & 53.69 & 38.40 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\textbf{(b) Full LTD-Hybrid minus alternative: $\Delta$ [95\% CI]}\\[3pt]
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Alternative & Acc. & Macro-F1 & Top-5 & MRR \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Development refit (D)}} \\
+LTD-Micro & +6.34 [+5.87, +6.74] & +5.13 [+4.59, +5.62] & +8.17 [+7.51, +8.75] & +6.91 [+6.60, +7.17] \\
+Hybrid without LTD & +0.29 [$-$0.16, +0.71] & +0.15 [$-$0.35, +0.64] & $-$0.70 [$-$0.96, $-$0.48] & $-$0.20 [$-$0.49, +0.06] \\
+Hybrid without XGB & +4.79 [+4.28, +5.28] & +3.47 [+2.89, +4.02] & +8.32 [+7.81, +8.89] & +5.74 [+5.42, +6.04] \\
+Micro + XGB & $-$0.24 [$-$0.82, +0.33] & +0.70 [+0.12, +1.24] & $-$0.11 [$-$0.37, +0.15] & $-$0.25 [$-$0.55, +0.04] \\
+Micro + LTD & +13.22 [+12.47, +14.02] & +11.71 [+10.97, +12.50] & +18.65 [+18.19, +19.14] & +14.50 [+14.00, +15.01] \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Full historical refit (F)}} \\
+LTD-Micro & +8.04 [+7.69, +8.38] & +8.10 [+7.64, +8.51] & +15.83 [+15.31, +16.39] & +11.10 [+10.81, +11.38] \\
+Hybrid without LTD & +2.33 [+1.85, +2.77] & +2.53 [+2.04, +3.00] & +2.05 [+1.61, +2.49] & +2.05 [+1.71, +2.37] \\
+Hybrid without XGB & +5.46 [+5.13, +5.76] & +4.82 [+4.44, +5.15] & +11.06 [+10.61, +11.59] & +7.32 [+7.13, +7.52] \\
+Micro + XGB & $-$0.75 [$-$1.22, $-$0.31] & +0.16 [$-$0.30, +0.65] & $-$0.47 [$-$0.85, $-$0.10] & $-$0.64 [$-$0.95, $-$0.36] \\
+Micro + LTD & +5.39 [+5.01, +5.80] & +5.51 [+5.11, +5.98] & +14.65 [+14.13, +15.30] & +8.86 [+8.62, +9.16] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Note:} D and F use frozen development (57,916-trace corpus) and full historical (72,603-trace corpus) refits, respectively, evaluated on the same future cohort. Acc., macro-F1 and top-5 are percentages; MRR is multiplied by 100. In (a), bold marks the highest observed value in each column. Deletion variants renormalize the remaining fusion exponents; substitution variants use Micro/alternative branch exponents of 0.45/0.55. In (b), positive changes favor full LTD-Hybrid; differences are in percentage points, except MRR on the $100\times$ scale. CIs are pointwise 95\% percentile intervals from 2,000 paired capture-day bootstrap resamples; no multiplicity adjustment. Post hoc analysis of stored scores only, with no retraining, tuning or model selection on Dataset B. Values are calculated before rounding. See Fig.~7 for discordant prediction counts.
+\end{minipage}
+\end{table*}
