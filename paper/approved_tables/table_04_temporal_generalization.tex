@@ -1,0 +1,34 @@
+% LTD-ATTACK | Table 4 | APPROVED / LOCKED
+% Requires booktabs. Derived from Table 3 full-precision frozen metrics.
+\begin{table*}[t]
+\centering
+\caption{Descriptive temporal performance change and retention on the frozen future cohort.}
+\label{tab:temporal_generalization}
+\smallskip
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Absolute change ($\Delta$)} & \multicolumn{4}{c}{Relative retention (\%)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Model & Acc. & Macro-F1 & Top-5 & MRR & Acc. & Macro-F1 & Top-5 & MRR \\
+\midrule
+LTD-Hybrid & -47.99 & \textbf{-48.12} & -19.26 & -35.46 & \textbf{50.75} & \textbf{50.59} & 80.71 & \textbf{64.01} \\
+Var-CNN (direction-only) & \textbf{-46.82} & -48.32 & \textbf{-17.77} & \textbf{-34.42} & 48.76 & 47.08 & \textbf{82.01} & 63.63 \\
+LTD-Micro & -51.89 & -50.68 & -26.63 & -40.70 & 45.38 & 46.55 & 73.11 & 57.97 \\
+RoFiRe (DyWin $10\times$) & -53.64 & -55.55 & -25.07 & -41.05 & 43.06 & 41.00 & 74.75 & 57.44 \\
+DF & -54.42 & -55.62 & -24.24 & -41.22 & 41.89 & 40.60 & 75.54 & 57.09 \\
+NetCLR & -64.38 & -66.35 & -33.42 & -50.29 & 30.80 & 28.63 & 66.29 & 47.46 \\
+Swallow (BNtrain v2) & -65.99 & -66.32 & -41.14 & -54.10 & 28.74 & 28.27 & 58.23 & 43.16 \\
+LTD-Macro & -61.76 & -65.62 & -40.53 & -51.73 & 26.53 & 21.83 & 58.86 & 42.76 \\
+Tik-Tok & -76.31 & -77.89 & -48.45 & -63.09 & 18.81 & 17.10 & 51.14 & 34.47 \\
+WFCAT (IAT) & -90.36 & -90.76 & -84.54 & -85.20 & 3.96 & 3.01 & 14.39 & 11.39 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Note:} For each metric $m$ on its original $[0,1]$ scale, $\Delta=100(m_{\mathrm{future}}-m_{\mathrm{internal}})$ and retention $=100m_{\mathrm{future}}/m_{\mathrm{internal}}$. Changes in accuracy (Acc.), macro-F1 and top-5 accuracy are in percentage points; MRR changes are on the $100\times$ scale. Negative changes indicate lower future performance. Bold denotes the largest value (smallest decline or highest retention) in each column, not statistical significance. Model order follows Table~\ref{tab:main_performance}. Both cohorts use the same frozen development-refit checkpoints per model (14,687 internal and 18,543 future traces). Differences are descriptive, not tested cross-cohort effects. Values are calculated before rounding.
+\end{minipage}
+\end{table*}
