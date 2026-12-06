@@ -1,0 +1,31 @@
+% LTD-ATTACK | Table 1 | APPROVED / LOCKED 2026-12-06
+% Requires \usepackage{booktabs}. For a two-column article, use table*.
+% Sources: 01_temporal_split_summary.csv; 09A, 09B, 10A and 10B manifests;
+% FIGURE_03_APPROVAL_LOCK_2026-12-03.md.
+\begin{table*}[t]
+\centering
+\caption{Dataset composition and chronological evaluation cohorts.}
+\label{tab:datasets}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Dataset / partition & Capture period & Traces & Capture days & Sites \\
+\midrule
+\textbf{Dataset A --- Historical} & 2025-11-18 -- 2026-01-08 & \textbf{72,603} & \textbf{52} & \textbf{65} \\
+\quad Historical development corpus & 2025-11-18 -- 2025-12-28 & 57,916 & 41 & 65 \\
+\qquad Early & 2025-11-18 -- 2025-12-01 & 19,098 & 14 & 65 \\
+\qquad Middle & 2025-12-02 -- 2025-12-15 & 20,160 & 14 & 65 \\
+\qquad Late & 2025-12-16 -- 2025-12-28 & 18,658 & 13 & 65 \\
+\quad Internal evaluation & 2025-12-29 -- 2026-01-08 & 14,687 & 11 & 65 \\
+\midrule
+\textbf{Dataset B --- Future} & 2026-03-23 -- 2026-04-07 & \textbf{18,543} & \textbf{16} & \textbf{65} \\
+\midrule
+\textbf{Total (A + B)} & 2025-11-18 -- 2026-04-07 & \textbf{91,146} & \textbf{68} & \textbf{65} \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.96\textwidth}
+\footnotesize
+\textit{Note:} Indented rows are nested subsets and are not counted again in the total. Both datasets share the same 65 closed-world website labels. Capture days count distinct observed dates, not the elapsed duration of the study. The elapsed time between the last historical capture date and the first future capture date is 74 days. Corpus sizes do not imply that every trace is eligible for every model component.
+\end{minipage}
+\end{table*}
