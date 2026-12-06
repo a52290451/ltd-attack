@@ -1,0 +1,42 @@
+% LTD-ATTACK | Table 5 | APPROVED / LOCKED (editorial; independent exact-certificate audit pending)
+% Requires booktabs. CI and Holm-168 MC: frozen 2026-11-13 statistical log.
+% Exact p: manuscript v0.2 p.9, reconstructed from rounded values and enumeration denominators.
+% Holm-14 independently recalculated; raw per-date exact-test evidence still to be retrieved.
+\begin{table*}[t]
+\centering
+\caption{Paired top-1 accuracy contrasts between LTD-Hybrid and the seven source-adapted baselines.}
+\label{tab:paired_inference}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& & & & \multicolumn{2}{c}{Exact tests} & MC tests \\
+\cmidrule(lr){5-6}\cmidrule(l){7-7}
+Comparator & Acc. (\%) & $\Delta$ (pp) & 95\% CI (pp) & $p$ & Holm-14 & Holm-168 \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Internal evaluation} ($n=14{,}687$, 11 days; LTD-Hybrid: 97.44\%)} \\
+RoFiRe (DyWin $10\times$) & 94.21 & +3.23 & [2.83, 3.57] & 0.000977 & 0.006836 & 0.098361 \\
+WFCAT (IAT) & 94.08 & +3.36 & [2.92, 3.81] & 0.000977 & 0.006836 & 0.098361 \\
+Tik-Tok & 93.99 & +3.45 & [3.08, 3.90] & 0.000977 & 0.006836 & 0.080768 \\
+DF & 93.65 & +3.79 & [3.40, 4.15] & 0.000977 & 0.006836 & 0.098361 \\
+NetCLR & 93.03 & +4.41 & [3.93, 4.96] & 0.000977 & 0.006836 & 0.098361 \\
+Swallow (BNtrain v2) & 92.61 & +4.83 & [4.17, 5.52] & 0.000977 & 0.006836 & 0.098361 \\
+Var-CNN (direction-only) & 91.37 & +6.07 & [5.52, 6.58] & 0.000977 & 0.006836 & 0.098361 \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Future evaluation} ($n=18{,}543$, 16 days; LTD-Hybrid: 49.45\%)} \\
+Var-CNN (direction-only) & 44.55 & +4.90 & [3.47, 6.24] & 0.000214 & 0.001709 & 0.067173 \\
+RoFiRe (DyWin $10\times$) & 40.57 & +8.89 & [7.77, 9.91] & 0.000031 & 0.000427 & 0.067173 \\
+DF & 39.23 & +10.22 & [8.75, 11.47] & 0.000031 & 0.000427 & 0.067173 \\
+NetCLR & 28.65 & +20.80 & [19.50, 21.91] & 0.000031 & 0.000427 & 0.067173 \\
+Swallow (BNtrain v2) & 26.62 & +22.83 & [21.46, 24.24] & 0.000031 & 0.000427 & 0.067173 \\
+Tik-Tok & 17.68 & +31.77 & [30.35, 32.89] & 0.000031 & 0.000427 & 0.067173 \\
+WFCAT (IAT) & 3.72 & +45.73 & [44.47, 46.90] & 0.000031 & 0.000427 & 0.067173 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Note:} $\Delta$ is LTD-Hybrid minus comparator accuracy, in percentage points (pp), computed before rounding. CIs are pointwise 95\% percentile intervals from 2,500 paired capture-day bootstrap resamples. Two-sided exact $p$ enumerates all $2^{11}$ or $2^{16}$ day-block sign flips, conditional on exchangeability under the null. Holm-14 adjusts the focused \emph{post hoc} exact-test family. Holm-168 adjusts the separate exploratory Monte Carlo (MC) family of 168 tests (2,500 swaps with plus-one correction), not the exact $p$ values. At $\alpha=0.05$, 14/14 focal contrasts meet the Holm-14 threshold and 0/14 meet the Holm-168 threshold. These retrospective results do not establish prospective superiority or equivalence. Same frozen checkpoints as Table~\ref{tab:main_performance}.
+\end{minipage}
+\end{table*}
