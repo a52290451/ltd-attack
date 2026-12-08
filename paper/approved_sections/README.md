@@ -10,7 +10,7 @@ Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
 | Sections 1–6 | Approved / locked, consolidated revision | [consolidated_01_08_20261208.md](consolidated_01_08_20261208.md) |
 | Section 7 | Approved / locked, English and Spanish | [07_results_temporal_generalization.md](07_results_temporal_generalization.md) |
 | Section 8 | Approved / locked, English and Spanish | [08_statistical_analysis.md](08_statistical_analysis.md) |
-| Section 9 | Under review | Discussion and Ablation Analysis |
+| Section 9 | Draft persisted / under review; not locked | [09_discussion_ablation_analysis.md](../draft_sections/09_discussion_ablation_analysis.md) |
 | Sections 10–11 | Pending | Threats to Validity and Ethics; Conclusion |
 
 ## Version history and precedence
