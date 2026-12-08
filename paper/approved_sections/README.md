@@ -2,17 +2,20 @@
 
 Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
 
-**Current canonical manuscript snapshot:** [consolidated_01_07_20261208.md](consolidated_01_07_20261208.md) (blob 7bbad1043f6aab28d274565e96a0ebf4d980fbdb).
+**Current canonical manuscript snapshot:** [consolidated_01_08_20261208.md](consolidated_01_08_20261208.md) (blob 5c3fae367421eb462c2bdbe776db6b02b9f22ca1).
 
 | Item | Status | Source |
 |---|---|---|
 | Title, abstract, keywords | Author-approved / locked, verbatim | [00_title_abstract_keywords.md](00_title_abstract_keywords.md) |
-| Sections 1–6 | Approved / locked, consolidated revision | [consolidated_01_07_20261208.md](consolidated_01_07_20261208.md) |
+| Sections 1–6 | Approved / locked, consolidated revision | [consolidated_01_08_20261208.md](consolidated_01_08_20261208.md) |
 | Section 7 | Approved / locked, English and Spanish | [07_results_temporal_generalization.md](07_results_temporal_generalization.md) |
-| Section 8 | Draft persisted / under review; not locked | [08_statistical_analysis.md](../draft_sections/08_statistical_analysis.md) |
-| Sections 9–11 | Pending | Discussion and Ablation Analysis; Threats to Validity and Ethics; Conclusion |
+| Section 8 | Approved / locked, English and Spanish | [08_statistical_analysis.md](08_statistical_analysis.md) |
+| Section 9 | Under review | Discussion and Ablation Analysis |
+| Sections 10–11 | Pending | Threats to Validity and Ethics; Conclusion |
 
 ## Version history and precedence
+
+- [Previous consolidated snapshot 1–7](consolidated_01_07_20261208.md): archived; front matter and sections remain unchanged in current snapshot.
 
 - [Previous consolidated snapshot 1–6](consolidated_01_06_20261208.md): archived; its provisional abstract is superseded by the author-approved text. Do not recover front matter from that file.
 - The original individual files for sections 1–5 remain as historical approvals; the latest consolidated snapshot controls revised wording. Introduction A and B are alternatives, not sequential sections.
