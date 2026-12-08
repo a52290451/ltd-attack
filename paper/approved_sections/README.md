@@ -11,8 +11,8 @@ Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
 | Section 7 | Approved / locked, English and Spanish | [07_results_temporal_generalization.md](07_results_temporal_generalization.md) |
 | Section 8 | Approved / locked, English and Spanish | [08_statistical_analysis.md](08_statistical_analysis.md) |
 | Section 9 | Approved / locked, English and Spanish | [09_discussion_ablation_analysis.md](09_discussion_ablation_analysis.md) |
-| Section 10 | Under review | Threats to Validity and Ethics |
-| Section 11 | Under review | Conclusion |
+| Section 10 | Draft persisted / under review; not locked | [10_threats_validity_ethics.md](../draft_sections/10_threats_validity_ethics.md) |
+| Section 11 | Draft persisted / under review; not locked | [11_conclusion_future_work.md](../draft_sections/11_conclusion_future_work.md) |
 
 ## Version history and precedence
 
