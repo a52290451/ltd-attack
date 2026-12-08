@@ -2,18 +2,21 @@
 
 Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
 
-**Current canonical manuscript snapshot:** [consolidated_01_08_20261208.md](consolidated_01_08_20261208.md) (blob 5c3fae367421eb462c2bdbe776db6b02b9f22ca1).
+**Current canonical manuscript snapshot:** [consolidated_01_09_20261208.md](consolidated_01_09_20261208.md) (blob 81d7553cae677bed22149360d309de2bf3f2bd8d).
 
 | Item | Status | Source |
 |---|---|---|
 | Title, abstract, keywords | Author-approved / locked, verbatim | [00_title_abstract_keywords.md](00_title_abstract_keywords.md) |
-| Sections 1–6 | Approved / locked, consolidated revision | [consolidated_01_08_20261208.md](consolidated_01_08_20261208.md) |
+| Sections 1–6 | Approved / locked, consolidated revision | [consolidated_01_09_20261208.md](consolidated_01_09_20261208.md) |
 | Section 7 | Approved / locked, English and Spanish | [07_results_temporal_generalization.md](07_results_temporal_generalization.md) |
 | Section 8 | Approved / locked, English and Spanish | [08_statistical_analysis.md](08_statistical_analysis.md) |
-| Section 9 | Draft persisted / under review; not locked | [09_discussion_ablation_analysis.md](../draft_sections/09_discussion_ablation_analysis.md) |
-| Sections 10–11 | Pending | Threats to Validity and Ethics; Conclusion |
+| Section 9 | Approved / locked, English and Spanish | [09_discussion_ablation_analysis.md](09_discussion_ablation_analysis.md) |
+| Section 10 | Under review | Threats to Validity and Ethics |
+| Section 11 | Under review | Conclusion |
 
 ## Version history and precedence
+
+- [Previous consolidated snapshot 1–8](consolidated_01_08_20261208.md): archived; front matter and approved sections preserved.
 
 - [Previous consolidated snapshot 1–7](consolidated_01_07_20261208.md): archived; front matter and sections remain unchanged in current snapshot.
 
