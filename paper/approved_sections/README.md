@@ -2,7 +2,7 @@
 
 Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
 
-**Current canonical manuscript snapshot:** [consolidated_01_09_20261208.md](consolidated_01_09_20261208.md) (blob 81d7553cae677bed22149360d309de2bf3f2bd8d).
+**Current canonical manuscript snapshot:** [consolidated_01_11_20261208.md](consolidated_01_11_20261208.md) (blob 90e971abffbd6b989adb3868e9940ea3bed082ea). Sections 1–9 and 11 locked; Section 10 remains draft.
 
 | Item | Status | Source |
 |---|---|---|
@@ -12,9 +12,11 @@ Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
 | Section 8 | Approved / locked, English and Spanish | [08_statistical_analysis.md](08_statistical_analysis.md) |
 | Section 9 | Approved / locked, English and Spanish | [09_discussion_ablation_analysis.md](09_discussion_ablation_analysis.md) |
 | Section 10 | Draft persisted / under review; not locked | [10_threats_validity_ethics.md](../draft_sections/10_threats_validity_ethics.md) |
-| Section 11 | Draft persisted / under review; not locked | [11_conclusion_future_work.md](../draft_sections/11_conclusion_future_work.md) |
+| Section 11 | Author-approved / locked, English and Spanish | [11_conclusion_future_work.md](11_conclusion_future_work.md) |
 
 ## Version history and precedence
+
+- [Previous consolidated snapshot 1–9](consolidated_01_09_20261208.md): archived; front matter and sections 1–9 preserved verbatim. Section 11 approved by the author on 2026-12-08. Section 10 is included for integration only and is not promoted to approved status.
 
 - [Previous consolidated snapshot 1–8](consolidated_01_08_20261208.md): archived; front matter and approved sections preserved.
 
