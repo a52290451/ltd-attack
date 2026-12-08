@@ -1,0 +1,27 @@
+# LTD-Attack — canonical editorial index
+
+Updated: 2026-12-08. Branch: feature/macro-v2-historical-only.
+
+**Current canonical manuscript snapshot:** [consolidated_01_07_20261208.md](consolidated_01_07_20261208.md) (blob 7bbad1043f6aab28d274565e96a0ebf4d980fbdb).
+
+| Item | Status | Source |
+|---|---|---|
+| Title, abstract, keywords | Author-approved / locked, verbatim | [00_title_abstract_keywords.md](00_title_abstract_keywords.md) |
+| Sections 1–6 | Approved / locked, consolidated revision | [consolidated_01_07_20261208.md](consolidated_01_07_20261208.md) |
+| Section 7 | Approved / locked, English and Spanish | [07_results_temporal_generalization.md](07_results_temporal_generalization.md) |
+| Section 8 | Under review; not locked | Statistical Analysis |
+| Sections 9–11 | Pending | Discussion and Ablation Analysis; Threats to Validity and Ethics; Conclusion |
+
+## Version history and precedence
+
+- [Previous consolidated snapshot 1–6](consolidated_01_06_20261208.md): archived; its provisional abstract is superseded by the author-approved text. Do not recover front matter from that file.
+- The original individual files for sections 1–5 remain as historical approvals; the latest consolidated snapshot controls revised wording. Introduction A and B are alternatives, not sequential sections.
+- The six approved tables in ../approved_tables/ and the approved figures are unchanged.
+
+## Editorial persistence protocol
+
+When the author approves a section and requests save/lock, commit its full text to GitHub in this directory (English master and Spanish review translation where supplied), preserve previous revisions via Git history, update the consolidated snapshot and this index, and fetch the saved file to verify it. Use the canonical file rather than reconstructing approved prose from chat or memory. Do not silently rewrite approved title, abstract, keywords or sections. Explicitly document any factual correction and distinguish new proposals from locked text. Editorial lock is a workflow status, not a branch-protection rule or an independent scientific certification.
+
+## Outstanding scientific and publication checks
+
+Original acquisition documentation, timing provenance, full bibliography normalization, statistical supplements S1/S2, independent checkpoint and exact-test certificate verification, ethics documentation, and final Word/LaTeX integration remain pending. No new experiment is implied by an editorial lock.
