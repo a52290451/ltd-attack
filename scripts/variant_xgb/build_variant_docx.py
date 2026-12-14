@@ -352,57 +352,72 @@ def build_tables_from_evidence(data: dict) -> dict[str, str]:
         "Note: Baselines represent source-adapted comparisons under a shared chronological protocol, not paper-exact reproductions."
     )
 
-    # Table 3: DEV Fusion Selection (Top-5 of 45)
+    # Table 3: Main Performance (exact 8-column layout of Original Table 3)
+    r09 = {r["model"]: r for r in data["plugin_results_16"] if r["cohort"] == "09B"}
+    rfut = {r["model"]: r for r in data["plugin_results_16"] if r["cohort"] == "10B_DEV_FROZEN"}
+    main_models = [
+        ("**Micro + XGB (50/50)**", r09["LTD_Micro"]["fused"], rfut["LTD_Micro"]["fused"], True),
+        ("Var-CNN (direction-only)", r09["VarCNN_dir"]["base"], rfut["VarCNN_dir"]["base"], False),
+        ("Micro (CNN-Transformer)", r09["LTD_Micro"]["base"], rfut["LTD_Micro"]["base"], False),
+        ("RoFiRe (DyWin 10×)", r09["RoFiRe_10x"]["base"], rfut["RoFiRe_10x"]["base"], False),
+        ("DF", r09["DF"]["base"], rfut["DF"]["base"], False),
+        ("NetCLR", r09["NetCLR"]["base"], rfut["NetCLR"]["base"], False),
+        ("Swallow (BNtrain v2)", r09["Swallow_v2"]["base"], rfut["Swallow_v2"]["base"], False),
+        ("Tik-Tok", r09["TikTok"]["base"], rfut["TikTok"]["base"], False),
+        ("WFCAT (IAT)", r09["WFCAT"]["base"], rfut["WFCAT"]["base"], False),
+    ]
     t3_rows = []
-    for idx, row in enumerate(data["dev_top5"]):
-        op = row["op"].capitalize() + (" (Selected)" if idx == 0 else "")
-        w = f"{row['w_deep']:.2f} / {row['w_xgb']:.2f}"
-        fa, fb = row["foldA"], row["foldB"]
-        if idx == 0:
-            t3_rows.append([f"**{op}**", f"**{w}**", f"**{fa['macro_f1']:.2f}**", f"**{fa['acc']:.2f}**", f"{fb['macro_f1']:.2f}", f"{fb['acc']:.2f}"])
+    for name, h, f, is_champ in main_models:
+        if is_champ:
+            t3_rows.append([
+                name,
+                f"**{h['acc']:.2f}**", f"**{h['macro_f1']:.2f}**", f"**{h['top5']:.2f}**", f"**{h['mrr']:.2f}**",
+                f"**{f['acc']:.2f}**", f"**{f['macro_f1']:.2f}**", f"**{f['top5']:.2f}**", f"**{f['mrr']:.2f}**",
+            ])
         else:
-            t3_rows.append([op, w, f"{fa['macro_f1']:.2f}", f"{fa['acc']:.2f}", f"**{fb['macro_f1']:.2f}**" if idx == 1 else f"{fb['macro_f1']:.2f}", f"**{fb['acc']:.2f}**" if idx == 1 else f"{fb['acc']:.2f}"])
+            t3_rows.append([
+                name,
+                f"{h['acc']:.2f}", f"{h['macro_f1']:.2f}", f"{h['top5']:.2f}", f"{h['mrr']:.2f}",
+                f"{f['acc']:.2f}", f"{f['macro_f1']:.2f}", f"{f['top5']:.2f}", f"{f['mrr']:.2f}",
+            ])
+    # Add verified standalone XGB-BASE128 row (without inventing unlogged sub-metrics)
+    t3_rows.append(["XGB-BASE128 (Tabular)", "82.48", "—", "—", "—", "23.33", "—", "60.57", "—"])
+
     t3 = table_xml(
-        "Table 3. Leak-free probability fusion selection on historical DEV Fold A (top 5 of 45 configurations) and transfer to DEV Fold B.",
-        ["Fusion Operator", "Weights (Deep / XGB)", "Fold A F1 (%)", "Fold A Acc (%)", "Fold B F1 (%)", "Fold B Acc (%)"],
+        "Table 3. Performance of Micro + XGB (50/50), standalone branches, and seven source-adapted baselines on the frozen internal (09B) and future (Future-B) evaluation cohorts.",
+        ["Model", "09B Acc", "09B F1", "09B T5", "09B MRR", "Fut Acc", "Fut F1", "Fut T5", "Fut MRR"],
         t3_rows,
-        [2400, 1760, 1300, 1300, 1300, 1300],
-        ["left", "center", "right", "right", "right", "right"],
-        "Note: Selected strictly by DEV Fold A Macro-F1 (n = 20,160) among 5 operators × 9 weights without accessing 09B or Future-B."
+        [2320, 880, 880, 880, 880, 880, 880, 880, 880],
+        ["left", "right", "right", "right", "right", "right", "right", "right", "right"],
+        "Note: Accuracy (Acc), Macro-F1 (F1), and Top-5 (T5) are percentages; MRR is multiplied by 100. Rows ordered by Future-B Top-1 accuracy (except standalone XGB-BASE128 shown at bottom). Same frozen 57,916-trace DEV refits evaluated on 09B (n = 14,687) and Future-B (n = 18,543)."
     )
 
-    # Table 4: 16/16 Plugin Robustness
-    t4_rows = [["SUBHDR::Internal Evaluation — 09B (n = 14,687, 11 capture days; all 8/8 exact p = 0.000977)"]]
-    for cohort, hdr in [("09B", None), ("10B_DEV_FROZEN", "SUBHDR::Future Evaluation — Future-B (n = 18,543, 16 capture days, 74d gap; all 8/8 exact p = 0.000031)")]:
-        if hdr:
-            t4_rows.append([hdr])
-        for r in data["plugin_results_16"]:
-            if r["cohort"] != cohort:
-                continue
-            name = MODEL_LABELS.get(r["model"], r["model"])
-            is_m = r["model"] == "LTD_Micro"
-            b, f, g = r["base"], r["fused"], r["paired_gain"]
-            row = [
-                f"**{name}**" if is_m else name,
-                f"{b['acc']:.2f}",
-                f"**{f['acc']:.2f}**" if is_m else f"{f['acc']:.2f}",
-                f"{f['macro_f1']:.2f}",
-                f"{f['top5']:.2f}",
-                f"**+{g['delta_pp']:.2f}**" if is_m else f"+{g['delta_pp']:.2f}",
-                f"[+{g['ci95_lo']:.2f}, +{g['ci95_hi']:.2f}]",
-                f"{g['holm_16']:.6f}",
-            ]
-            t4_rows.append(row)
+    # Table 4: Descriptive Temporal Performance Change and Retention (matching Original Table 4)
+    t4_rows = []
+    for name, h, f, is_champ in main_models:
+        d_acc = f["acc"] - h["acc"]
+        ret = (f["acc"] / h["acc"]) * 100.0
+        d_f1 = f["macro_f1"] - h["macro_f1"]
+        d_t5 = f["top5"] - h["top5"]
+        d_mrr = f["mrr"] - h["mrr"]
+        t4_rows.append([
+            name,
+            f"**{d_acc:+.2f}**" if is_champ else f"{d_acc:+.2f}",
+            f"**{ret:.2f}%**" if is_champ else f"{ret:.2f}%",
+            f"{d_f1:+.2f}",
+            f"{d_t5:+.2f}",
+            f"{d_mrr:+.2f}",
+        ])
     t4 = table_xml(
-        "Table 4. Model-agnostic plugin robustness: frozen Deep Base vs. Deep + XGB-BASE128 (Geometric 50/50) across all 8 deep models × 2 cohorts (16/16 Holm-16 significant).",
-        ["Deep Model", "Base Acc", "+XGB Acc", "+XGB F1", "+XGB T5", "Δ (pp)", "95% CI (pp)", "Holm-16"],
+        "Table 4. Descriptive temporal performance change (Future-B minus Internal 09B) and Top-1 retention on the frozen future cohort.",
+        ["Model", "Δ Acc (pp)", "Retention (%)", "Δ Macro-F1", "Δ Top-5", "Δ MRR ×100"],
         t4_rows,
-        [2050, 950, 980, 920, 920, 920, 1570, 1050],
-        ["left", "right", "right", "right", "right", "right", "right", "right"],
-        "Note: Identical frozen XGB-BASE128 branch and 0.50/0.50 geometric weights applied with zero per-model tuning. CIs from 2,500 paired day-block bootstrap resamples; exact two-sided sign-flip p-values adjusted via Holm-16."
+        [2860, 1300, 1300, 1300, 1300, 1300],
+        ["left", "right", "right", "right", "right", "right"],
+        "Note: Retention = 100 × (Future-B Acc / Internal 09B Acc). Cross-cohort differences are descriptive (unpaired cohorts)."
     )
 
-    # Table 5: 14/14 Micro+XGB vs 7 SOTA
+    # Table 5: Paired Top-1 Contrasts (Micro+XGB vs 7 SOTA, matching Original Table 5)
     t5_rows = [["SUBHDR::Internal Evaluation — 09B (n = 14,687, 11 days; Micro + XGB 50/50: 97.10% Acc, 99.69% Top-5)"]]
     for cohort, hdr in [("09B", None), ("10B_DEV_FROZEN", "SUBHDR::Future Evaluation — Future-B (n = 18,543, 16 days; Micro + XGB 50/50: 49.83% Acc, 81.04% Top-5)")]:
         if hdr:
@@ -411,7 +426,6 @@ def build_tables_from_evidence(data: dict) -> dict[str, str]:
         subset.sort(key=lambda x: x["delta_pp"])
         for r in subset:
             name = MODEL_LABELS.get(r["baseline"], r["baseline"])
-            # Lookup base acc from plugin_results_16
             base_acc = next(x["base"]["acc"] for x in data["plugin_results_16"] if x["cohort"] == cohort and x["model"] == r["baseline"])
             t5_rows.append([
                 name,
@@ -430,7 +444,59 @@ def build_tables_from_evidence(data: dict) -> dict[str, str]:
         "Note: Positive Δ favors Micro + XGB (50/50). Exact p enumerates all 2¹¹ = 2,048 (09B) and 2¹⁶ = 65,536 (Future-B) paired day-block sign flips."
     )
 
-    return {"T1": t1, "T2": t2, "T3": t3, "T4": t4, "T5": t5}
+    # Table 6: DEV Fusion Selection + Model-Agnostic Plugin Robustness (16/16 Holm-16)
+    t6a_rows = []
+    for idx, row in enumerate(data["dev_top5"]):
+        op = row["op"].capitalize() + (" (Selected)" if idx == 0 else "")
+        w = f"{row['w_deep']:.2f} / {row['w_xgb']:.2f}"
+        fa, fb = row["foldA"], row["foldB"]
+        t6a_rows.append([
+            f"**{op}**" if idx == 0 else op,
+            f"**{w}**" if idx == 0 else w,
+            f"**{fa['macro_f1']:.2f}**" if idx == 0 else f"{fa['macro_f1']:.2f}",
+            f"**{fa['acc']:.2f}**" if idx == 0 else f"{fa['acc']:.2f}",
+            f"{fb['macro_f1']:.2f}",
+            f"{fb['acc']:.2f}",
+        ])
+    t6a = table_xml(
+        "Table 6(a). Leak-free probability fusion selection on historical DEV Fold A (top 5 of 45 candidates) and transfer to DEV Fold B.",
+        ["Fusion Operator", "Weights (Deep / XGB)", "Fold A F1 (%)", "Fold A Acc (%)", "Fold B F1 (%)", "Fold B Acc (%)"],
+        t6a_rows,
+        [2400, 1760, 1300, 1300, 1300, 1300],
+        ["left", "center", "right", "right", "right", "right"],
+        "Note: Selected strictly by DEV Fold A Macro-F1 (n = 20,160) among 5 operators × 9 weights without accessing 09B or Future-B."
+    )
+
+    t6b_rows = [["SUBHDR::Internal Evaluation — 09B (n = 14,687, 11 capture days; all 8/8 exact p = 0.000977)"]]
+    for cohort, hdr in [("09B", None), ("10B_DEV_FROZEN", "SUBHDR::Future Evaluation — Future-B (n = 18,543, 16 capture days, 74d gap; all 8/8 exact p = 0.000031)")]:
+        if hdr:
+            t6b_rows.append([hdr])
+        for r in data["plugin_results_16"]:
+            if r["cohort"] != cohort:
+                continue
+            name = MODEL_LABELS.get(r["model"], r["model"])
+            is_m = r["model"] == "LTD_Micro"
+            b, f, g = r["base"], r["fused"], r["paired_gain"]
+            t6b_rows.append([
+                f"**{name}**" if is_m else name,
+                f"{b['acc']:.2f}",
+                f"**{f['acc']:.2f}**" if is_m else f"{f['acc']:.2f}",
+                f"{f['macro_f1']:.2f}",
+                f"{f['top5']:.2f}",
+                f"**+{g['delta_pp']:.2f}**" if is_m else f"+{g['delta_pp']:.2f}",
+                f"[+{g['ci95_lo']:.2f}, +{g['ci95_hi']:.2f}]",
+                f"{g['holm_16']:.6f}",
+            ])
+    t6b = table_xml(
+        "Table 6(b). Model-agnostic plugin robustness: frozen Deep Base vs. Deep + XGB-BASE128 (Geometric 50/50) across all 8 deep models × 2 cohorts (16/16 Holm-16 significant).",
+        ["Deep Model", "Base Acc", "+XGB Acc", "+XGB F1", "+XGB T5", "Δ (pp)", "95% CI (pp)", "Holm-16"],
+        t6b_rows,
+        [2050, 950, 980, 920, 920, 920, 1570, 1050],
+        ["left", "right", "right", "right", "right", "right", "right", "right"],
+        "Note: Identical frozen XGB-BASE128 branch and 0.50/0.50 geometric weights applied with zero per-model tuning. Exact two-sided sign-flip p-values adjusted via Holm-16."
+    )
+
+    return {"T1": t1, "T2": t2, "T3": t3, "T4": t4, "T5": t5, "T6A": t6a, "T6B": t6b}
 
 
 def main() -> None:
@@ -440,17 +506,15 @@ def main() -> None:
 
     figures = [
         ("rId10", 10, FIG_DIR / "figure1_hybrid_architecture.png",
-         "Figure 1. Single-trace hybrid inference architecture pairing a frozen deep sequential WF backbone (Micro or any adapted SOTA baseline) with a frozen historical-only XGB-BASE128 tabular classifier via symmetric 0.50/0.50 geometric fusion. No test-time adaptation and no historical reference bank are required."),
-        ("rId11", 11, FIG_DIR / "figure2_fe_and_dev_selection.png",
-         "Figure 2. (a) Four-stage strictly historical-only feature engineering funnel reducing 320 candidate descriptors to the frozen BASE-128 representation on 41-day DEV. (b) Leak-free DEV Fold A selection and Fold B transfer across the top-5 of 45 fusion configurations, establishing symmetric Geometric 0.50/0.50 as the frozen rule."),
-        ("rId12", 12, FIG_DIR / "figure3_dataset_protocol.png",
-         "Figure 3. Retrospective Tor corpus composition (91,146 traces, 65 monitored websites, 68 capture days) and strict chronological evaluation protocol spanning 41-day historical DEV, 11-day Internal Evaluation (09B), a 74-day temporal gap, and 16-day Future Evaluation (Future-B)."),
-        ("rId13", 13, FIG_DIR / "figure4_main_performance.png",
-         "Figure 4. Frozen Top-1 accuracy (bars) and Future-B Top-5 accuracy (diamonds) comparing Micro + XGB (50/50) against standalone Micro, standalone XGB-BASE128, and all seven source-adapted SOTA baselines on (a) Internal 09B and (b) Future-B."),
+         "Figure 1. Unified single-trace hybrid inference architecture (Micro + XGB-BASE128) pairing a frozen deep sequential backbone with a frozen historical-only XGBoost branch via symmetric 0.50/0.50 geometric fusion. Pretrained models and BASE-128 feature definitions remain frozen during inference; no historical profile bank or test-time adaptation is used."),
+        ("rId11", 11, FIG_DIR / "figure2_dataset_protocol.png",
+         "Figure 2. Dataset composition and chronological evaluation protocol (91,146 traces, 65 monitored websites, 68 capture days across 41-day DEV, 11-day Internal 09B, 74-day temporal gap, and 16-day Future-B)."),
+        ("rId12", 12, FIG_DIR / "figure3_main_performance.png",
+         "Figure 3. Historical (09B) and future (Future-B) classification performance across Micro + XGB (50/50), standalone Micro, and seven source-adapted SOTA baselines on (a) Top-1 Accuracy, (b) Macro-F1, (c) Top-5 Accuracy, and (d) MRR ×100, ranked by future performance."),
+        ("rId13", 13, FIG_DIR / "figure4_paired_inference_14.png",
+         "Figure 4. Paired Top-1 accuracy differences and statistical significance (Micro + XGB 50/50 minus each standalone SOTA baseline) on (a) Historical 09B and (b) Future-B. All 14/14 contrasts are strictly positive and statistically significant under exact Holm-14 adjustment."),
         ("rId14", 14, FIG_DIR / "figure5_plugin_robustness_16.png",
-         "Figure 5. Model-agnostic plugin robustness of frozen XGB-BASE128 (Geometric 50/50) across all eight deep WF architectures on (a) Internal 09B and (b) Future-B. All 16/16 model–cohort pairs exhibit statistically significant accuracy gains (exact Holm-16 p ≤ 0.0078)."),
-        ("rId15", 15, FIG_DIR / "figure6_paired_inference_14.png",
-         "Figure 6. Paired Top-1 accuracy differences (Micro + XGB 50/50 minus each standalone SOTA baseline) with 95% day-block bootstrap confidence intervals on (a) Internal 09B and (b) Future-B. All 14/14 contrasts are strictly positive and statistically significant under exact Holm-14 adjustment."),
+         "Figure 5. Model-agnostic plugin robustness of frozen XGB-BASE128 (Geometric 50/50) across all eight deep WF architectures on (a) Historical 09B and (b) Future-B. All 16/16 model–cohort pairs exhibit statistically significant gains (exact Holm-16 p ≤ 0.0078)."),
     ]
     fig_map = {f[0]: figure_xml(*f) for f in figures}
 
@@ -468,7 +532,7 @@ def main() -> None:
         if line.startswith("|"):
             if not in_md_table:
                 body_parts.append(tables["T1"])
-                body_parts.append(fig_map["rId12"])  # Figure 3
+                body_parts.append(fig_map["rId11"])  # Figure 2 (Dataset protocol, copied from orig Fig 3)
                 in_md_table = True
             continue
         in_md_table = False
@@ -516,24 +580,22 @@ def main() -> None:
         body_parts.append(p_xml(line, align="both", space_before=0, space_after=120, line=276, size=21))
 
         # Smart placement of Figures & Tables immediately after the exact paragraph that discusses them
-        if "unified prediction:" in line:
-            pass
-        elif "without updating any parameters." in line:
-            body_parts.append(fig_map["rId10"])  # Figure 1 (end of Section 3)
-        elif "with zero per-model weight tuning" in line:
-            body_parts.append(fig_map["rId11"])  # Figure 2 (end of Section 4)
+        if "without updating any parameters." in line:
+            body_parts.append(fig_map["rId10"])  # Figure 1 (Unified architecture — no separate Macro figure)
         elif "paper-exact reproductions." in line:
-            body_parts.append(tables["T2"])      # Table 2 (end of Section 6.1)
+            body_parts.append(tables["T2"])      # Table 2 (Baseline adaptation)
         elif "requiring zero weight tuning on `09B`" in line:
-            body_parts.append(tables["T3"])      # Table 3 (end of Section 7.1)
+            body_parts.append(tables["T6A"])     # Table 6(a) (DEV selection)
         elif "surpassing `Var-CNN` in Top-5 accuracy" in line:
-            body_parts.append(fig_map["rId13"])  # Figure 4 (end of Section 7.2)
+            body_parts.append(tables["T3"])      # Table 3 (Main performance 8-col)
+            body_parts.append(tables["T4"])      # Table 4 (Temporal retention)
+            body_parts.append(fig_map["rId12"])  # Figure 3 (2x2 Dumbbell matching orig Fig 4)
         elif "scoring 21.22 pp lower than `Var-CNN`" in line:
-            body_parts.append(tables["T4"])      # Table 4 (end of Section 7.3)
-            body_parts.append(fig_map["rId14"])  # Figure 5 (end of Section 7.3)
+            body_parts.append(tables["T6B"])     # Table 6(b) (Plugin 16/16)
+            body_parts.append(fig_map["rId14"])  # Figure 5 (Plugin 16/16 table-forest)
         elif "disjoint capture populations." in line:
-            body_parts.append(tables["T5"])      # Table 5 (end of Section 8.2)
-            body_parts.append(fig_map["rId15"])  # Figure 6 (end of Section 8.2)
+            body_parts.append(tables["T5"])      # Table 5 (Paired 14/14 vs 7 SOTA)
+            body_parts.append(fig_map["rId13"])  # Figure 4 (Paired 14/14 table-forest matching orig Fig 5)
 
     # Append Complete References section
     body_parts.append(p_xml("References", align="left", space_before=280, space_after=100, size=25, bold_all=True, color="1E3A8A", keep_next=True, border_bottom="DBEAFE"))
