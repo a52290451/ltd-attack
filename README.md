@@ -14,6 +14,10 @@ La organización de código versionado se mantiene dentro de este repositorio:
 - `experiments/`: metadatos de experimentos.
 - `legacy/`: código histórico solo de referencia.
 
+## Continuidad editorial y transición a Orca (2026-12-14)
+
+La rama de continuidad editorial es `feature/macro-v2-historical-only`, no la rama predeterminada histórica. El estado actual, la integridad del Word del 8 de diciembre, la jerarquía documental y los pendientes se registran en [ORCA_HANDOFF_20261214](docs/research/ORCA_HANDOFF_20261214.md). Consultar también el [índice editorial canónico](paper/approved_sections/README.md) y el [manuscrito consolidado](paper/approved_sections/consolidated_01_11_20261208.md). El contenido aprobado se conserva sin cambios; los documentos históricos deben interpretarse según sus fechas. La auditoría documental no certifica experimentos nuevos ni autoriza modificar datos o infraestructura.
+
 ## Separación física exigida en Perseo
 
 | Tipo | Ubicación objetivo | Política |
