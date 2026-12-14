@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTD-Attack — Mapa Mental Vivo de Investigación</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+  }
+  .toolbar-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--secondary, #e2e8f0);
+    color: var(--secondary-foreground, #1e293b);
+  }
+  .search-input {
+    padding: 6px 10px;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--input, #cbd5e1);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-size: 12px;
+    width: 190px;
+  }
+  .btn {
+    padding: 6px 10px;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover {
+    background: var(--accent, #f1f5f9);
+    color: var(--accent-foreground, #0f172a);
+  }
+  .btn-primary {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: transparent;
+  }
+  .btn-primary:hover { opacity: 0.92; background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff); }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--card, #f8fafc);
+    color: var(--foreground, #171717);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip.active {
+    border-color: var(--primary, #2563eb);
+    background: var(--accent, #dbeafe);
+    color: var(--accent-foreground, #1e3a8a);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 10px;
+    align-items: stretch;
+  }
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .canvas-wrap {
+    position: relative;
+    height: 600px;
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    overflow: hidden;
+    cursor: grab;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+  svg#mindmap {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .canvas-hint {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    font-size: 11px;
+    color: var(--muted-foreground, #64748b);
+    background: var(--background, rgba(255,255,255,0.88));
+    border: 1px solid var(--border, #e2e8f0);
+    padding: 4px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .inspector {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 600px;
+    overflow-y: auto;
+  }
+  .ins-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  .ins-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .ins-sub { font-size: 12px; color: var(--muted-foreground, #64748b); margin: 0; }
+  .ins-section {
+    border-top: 1px solid var(--border, #e2e8f0);
+    padding-top: 8px;
+  }
+  .ins-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--muted-foreground, #64748b);
+    margin-bottom: 3px;
+  }
+  .ins-val { font-size: 12.5px; margin: 0; word-break: break-word; }
+  .ins-metrics {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 11.5px;
+    background: var(--background, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .ins-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(460px, 92vw);
+    background: var(--popover, #ffffff);
+    color: var(--popover-foreground, #171717);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal h3 { margin: 0; font-size: 15px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--muted-foreground, #475569); }
+  .field input, .field select, .field textarea {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--input, #cbd5e1);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: inherit;
+    font-size: 12px;
+  }
+  .toast {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 60;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="workspace">
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <span>LTD-Attack · Mapa Mental de Investigación</span>
+      <span class="pill-count" id="nodeCount">0 ramas</span>
+    </div>
+    <input type="text" class="search-input" id="searchBox" placeholder="Buscar rama, métrica o ID...">
+    <button class="btn" id="btnFit">Ajustar vista</button>
+    <button class="btn" id="btnExpandAll">Expandir todo</button>
+    <button class="btn" id="btnCollapseL2">Vista ejecutiva</button>
+    <button class="btn btn-primary" id="btnAddBranch">+ Ramificar</button>
+    <button class="btn" id="btnExportJson">Copiar JSON</button>
+  </div>
+
+  <div class="filters" id="statusFilters"></div>
+
+  <div class="main-grid">
+    <div class="canvas-wrap" id="canvasWrap">
+      <svg id="mindmap" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="canvas-hint">Arrastra para mover · Rueda para zoom · Clic en nodo para inspeccionar · Doble clic para plegar/desplegar rama</div>
+    </div>
+
+    <aside class="inspector" id="inspector">
+      <div class="ins-badge" id="insBadge">FROZEN</div>
+      <h2 class="ins-title" id="insTitle">LTD-Attack</h2>
+      <p class="ins-sub" id="insSub"></p>
+      <div class="ins-section">
+        <div class="ins-label">Hipótesis / Pregunta</div>
+        <p class="ins-val" id="insHyp"></p>
+      </div>
+      <div class="ins-section">
+        <div class="ins-label">Método / Protocolo</div>
+        <p class="ins-val" id="insMethod"></p>
+      </div>
+      <div class="ins-section">
+        <div class="ins-label">Resultados Clave</div>
+        <div class="ins-metrics" id="insMetrics"></div>
+      </div>
+      <div class="ins-section">
+        <div class="ins-label">Decisión Científica</div>
+        <p class="ins-val" id="insDec"></p>
+      </div>
+      <div class="ins-section">
+        <div class="ins-label">Evidencia en GitHub</div>
+        <p class="ins-val" id="insEv" style="font-family:var(--font-mono,monospace);font-size:11px;"></p>
+      </div>
+      <div class="ins-actions">
+        <button class="btn" id="btnToggleChildren">Plegar/Desplegar hijos</button>
+        <button class="btn btn-primary" id="btnAddChild">+ Nueva sub-rama aquí</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3>Nueva rama experimental (borrador)</h3>
+    <div class="field">
+      <label>Rama padre</label>
+      <select id="newParent"></select>
+    </div>
+    <div class="field">
+      <label>ID corto (ej. EXP-16A)</label>
+      <input id="newId" placeholder="EXP-16A">
+    </div>
+    <div class="field">
+      <label>Título del nodo</label>
+      <input id="newLabel" placeholder="Nueva hipótesis de robustez">
+    </div>
+    <div class="field">
+      <label>Estado</label>
+      <select id="newStatus">
+        <option value="NEXT">NEXT (Planificada)</option>
+        <option value="DIAGNOSTIC">DIAGNOSTIC</option>
+        <option value="RETAINED">RETAINED</option>
+        <option value="PROMOTED">PROMOTED</option>
+        <option value="REJECTED">REJECTED</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Hipótesis / Pregunta</label>
+      <textarea id="newHyp" rows="2" placeholder="¿Qué queremos comprobar?"></textarea>
+    </div>
+    <div class="field">
+      <label>Métricas esperadas o resultado</label>
+      <input id="newMetrics" placeholder="Pendiente de ejecución">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+      <button class="btn" id="btnCancelModal">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveModal">Añadir al mapa</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copiado al portapapeles</div>
+
+<script>
+const TREE_DATA = {"meta": {"project": "LTD-Attack", "title": "LTD-Attack — Mapa Mental Vivo de Investigación y Ramas Experimentales", "updated": "2026-12-14", "branch": "feature/macro-v2-historical-only", "source_catalog": "docs/catalog/RESEARCH_BRANCHES.csv", "how_to_edit": "Añade o edita cualquier nodo en el array 'nodes' (con su parent_id) y ejecuta: python3 scripts/docs/render_research_mindmap.py"}, "nodes": [{"id": "LTD-ATTACK", "parent_id": null, "group": "root", "label": "LTD-Attack", "subtitle": "WF Longitudinal en Tor · 91,146 trazas · 65 sitios", "status": "FROZEN", "hypothesis": "¿La información longitudinal específica por sitio complementa a las representaciones de visita individual bajo temporal distribution shift sin adaptación en inferencia?", "method": "Marco híbrido congelado (Micro CNN+Transformer + Macro XGBoost/LTDPairScorer) con evaluación cronológica estricta.", "metrics": "09B: 97.44% (+3.23 pp) | Future-B: 49.45% (+4.90 pp) | Top-5: 80.56%", "decision": "Benchmark retrospectivo consolidado (10 modelos: 3 LTD + 7 SOTA adaptados).", "evidence": "paper/approved_sections/consolidated_01_11_20261208.md"}, {"id": "G-LEGACY", "parent_id": "LTD-ATTACK", "group": "legacy", "label": "1. Antecedentes y Auditoría", "subtitle": "P-LEGACY / P-AUDIT (Sep 2026)", "status": "LEGACY", "hypothesis": "Auditar si las generaciones previas de features (230F, 45F, 94F) y modelos cumplían protocolo Historical-only.", "method": "Revisión de código y reproducción limpia de baselines.", "metrics": "DF clean: 93.17% → 34.85% | HYB-006-R (94F): 95.98% → 32.97%", "decision": "Reclasificar MACRO-45 y MACRO-94 como future-informed; reconstruir todo desde cero solo con Historical.", "evidence": "docs/DECISIONS.md"}, {"id": "LEG-MICRO", "parent_id": "G-LEGACY", "group": "legacy", "label": "Micro Legacy & +230F", "subtitle": "Generaciones iniciales", "status": "LEGACY", "hypothesis": "¿Añadir 230 features estadísticas iniciales mejoraba el Micro legacy?", "method": "Micro deep legacy vs Micro + 230F.", "metrics": "Micro: 97.26% → 33.08% | +230F: 97.01% → 22.78%", "decision": "Conservar solo como antecedente no canónico.", "evidence": "docs/RESULTS_HISTORY.md"}, {"id": "LEG-45-94", "parent_id": "G-LEGACY", "group": "legacy", "label": "MACRO-45 & MACRO-94", "subtitle": "Selección KS Historical/Future", "status": "EXCLUDED", "hypothesis": "Seleccionar features invariantes comparando distribuciones Historical vs Future.", "method": "KS <= 0.15 (94/310 variables) + HYB-003-R..006-R.", "metrics": "HYB-006-R Cross-Attention: Hist 95.98% | Future 32.97%", "decision": "Descartadas como benchmark canónico por fuga en selección de variables (future-informed).", "evidence": "docs/FEATURE_LINEAGE.md"}, {"id": "REP-BASELINES", "parent_id": "G-LEGACY", "group": "legacy", "label": "Reproducciones Limpias", "subtitle": "DF, Rimmer LSTM, MICRO-002-R", "status": "RETAINED", "hypothesis": "Establecer referencias limpias sin fuga antes de reconstruir Macro V2.", "method": "Entrenamiento limpio solo en Historical.", "metrics": "DF: 34.85% | MICRO-002-R: 22.97% | Rimmer LSTM: 9.49% (Future)", "decision": "DF 34.85% quedó como referencia estática limpia inicial.", "evidence": "docs/RESULTS_HISTORY.md"}, {"id": "G-MACRO-V2", "parent_id": "LTD-ATTACK", "group": "macro_fe", "label": "2. Ingeniería Macro V2", "subtitle": "Historical-only (00 → 06B-R1)", "status": "FROZEN", "hypothesis": "Construir una base Macro libre de Future optimizando discriminabilidad (D), estabilidad (T), persistencia (P) y baja redundancia.", "method": "Split cronológico estricto DEV (41d) / Internal (11d) + clustering dual-space + selección anidada.", "metrics": "320 → 311 elegibles → 148 clusters → TOP-128 (F1 0.6883)", "decision": "Congelado MACRO-V2-BASE-128 sin abrir Internal ni Future.", "evidence": "docs/evidence/MACRO-V2-HIST/"}, {"id": "00-01A-SPLIT", "parent_id": "G-MACRO-V2", "group": "macro_fe", "label": "00–01A Split y Elegibilidad", "subtitle": "TEMPORAL-SPLIT-V1", "status": "FROZEN", "hypothesis": "Separar desarrollo y holdout cronológicamente y verificar que Internal no afectó elegibilidad.", "method": "DEV: Early 19,098 / Middle 20,160 / Late 18,658; Internal: 14,687. Auditoría 01A.", "metrics": "311 DEV-eligible == 311 Historical-wide (0 diferencias)", "decision": "Split congelado y stages 02–06A validados.", "evidence": "docs/evidence/MACRO-V2-HIST/01A_manifest_dev_feature_eligibility.json"}, {"id": "02-06A-DTP", "parent_id": "00-01A-SPLIT", "group": "macro_fe", "label": "02–06A Ejes D/T/P y Pareto", "subtitle": "311 → 148 representantes", "status": "RETAINED", "hypothesis": "Eliminar redundancia estructural y seleccionar el representante más equilibrado por cluster.", "method": "Clustering |Spearman| >= 0.95 (sample + longitudinal); regla min(D,T,P); 18 frentes Pareto.", "metrics": "148 clusters efectivos (reducción 52.4%); cluster máx. 43 vars", "decision": "No usar Pareto directo como subset acumulativo; ordenar por min(D,T,P).", "evidence": "docs/evidence/MACRO-V2-HIST/06A_manifest_representatives_pareto.json"}, {"id": "06B-BASE128", "parent_id": "02-06A-DTP", "group": "macro_fe", "label": "06B-R1 BASE-128 + XGB", "subtitle": "Base Macro canónica", "status": "FROZEN", "hypothesis": "¿Cuál es el tamaño parsimonioso óptimo de features en validación temporal DEV?", "method": "Réplica 06B-R1 (LR max_iter=3000, RF, XGBoost; 0 warnings en 54 runs).", "metrics": "TOP-128 primary 0.6811 | XGB Fold-B: Acc 76.74%, F1 75.36%", "decision": "Congelado MACRO-V2-BASE-128 como representación canónica.", "evidence": "configs/features/MACRO-V2-BASE-128.txt"}, {"id": "G-MACRO-LTD", "parent_id": "LTD-ATTACK", "group": "macro_ltd", "label": "3. Macro Longitudinal (LTD)", "subtitle": "06C → 07G → MACRO-LTD-FINAL", "status": "FROZEN", "hypothesis": "¿Un encoder temporal condicionado por candidato sobre perfiles diarios históricos rescata errores de XGBoost?", "method": "Perfiles diarios DAY-128 → LTDPairScorer Transformer → Fusión geométrica con XGB.", "metrics": "Fold-B: Acc 79.80%, F1 78.34%, Top-5 96.93%, MRR 0.8701", "decision": "Congelado MACRO-LTD-FINAL (W=5, seeds 11/42/73, alpha_LTD=0.375).", "evidence": "configs/models/MACRO-LTD-FINAL.yaml"}, {"id": "06C-06E-PROTO", "parent_id": "G-MACRO-LTD", "group": "macro_ltd", "label": "06C–06E Perfiles y Recencia", "subtitle": "DAY-128 + Prototipos", "status": "RETAINED", "hypothesis": "¿La historia diaria y la recencia (recent-7) contienen señal útil para ranking?", "method": "2,653 perfiles site-day (99.55% cob.); prototipos estáticos vs dinámicos.", "metrics": "Recent-7 vs estático Fold-B: Acc +3.00 pp, F1 +2.74 pp", "decision": "Señal útil para ranking; justifica pasar a encoder temporal aprendido (07A).", "evidence": "docs/evidence/MACRO-V2-HIST/06E_manifest_dynamic_prototype_baseline.json"}, {"id": "07A-07B-FUSION", "parent_id": "06C-06E-PROTO", "group": "macro_ltd", "label": "07A–07B LTDPairScorer + Fusión", "subtitle": "Complementariedad con XGB", "status": "PROMOTED", "hypothesis": "¿LTDPairScorer complementa a XGBoost aunque no lo reemplace en Top-1?", "method": "Transformer condicionado por candidato + fusión geométrica (alpha=0.375 en Fold A).", "metrics": "Rescata 33.14% errores XGB (+7.71 pp headroom) | Fusión: 76.74% → 79.46%", "decision": "Promovido como MACRO-LTD-V1.", "evidence": "docs/evidence/MACRO-V2-HIST/07B_02_manifest_geometric_fusion.json"}, {"id": "07D-W5", "parent_id": "07A-07B-FUSION", "group": "macro_ltd", "label": "07D Ventana W=5", "subtitle": "Ablación W={1,3,5,7}", "status": "PROMOTED", "hypothesis": "¿Cuál es la longitud de contexto histórico óptima?", "method": "Comparación controlada W=1,3,5,7 días-sitio.", "metrics": "W=5 vs W=7 Fold-B: Acc +0.34 pp, F1 +0.41 pp → Acc 79.80%", "decision": "Promovido a MACRO-LTD-V2 y congelado como MACRO-LTD-FINAL.", "evidence": "docs/evidence/MACRO-V2-HIST/07D_01_manifest_context_ablation.json"}, {"id": "07C-07G-REJ", "parent_id": "07A-07B-FUSION", "group": "macro_ltd", "label": "07C / 07E / 07F / 07G", "subtitle": "Refinamientos Macro cerrados", "status": "REJECTED", "hypothesis": "¿Mejoran el Macro un hard gate (07C), orden temporal (07E), query-age (07F) o stale-training (07G)?", "method": "Ablaciones controladas en Fold A → Fold B.", "metrics": "07C: -0.64 pp | 07F: -0.55 pp F1 | 07G: -0.31 pp F1 | 07E: inconsistente", "decision": "Rechazadas; activado stop rule de Macro.", "evidence": "docs/evidence/MACRO-V2-HIST/07G_01_manifest_stale_training.json"}, {"id": "G-HYBRID", "parent_id": "LTD-ATTACK", "group": "hybrid", "label": "4. Micro y Híbrido Base", "subtitle": "08A → 08G → LTD-HYBRID-FINAL", "status": "FROZEN", "hypothesis": "¿La fusión de Micro (visita individual) y Macro (agregado + longitudinal) supera consistentemente a ambos?", "method": "Alineación exacta por pcap_uid + fusión geométrica 0.45·log(P_micro) + 0.55·log(P_macro).", "metrics": "Fold-B: Acc 92.05% (+5.72 pp vs Micro), F1 91.74%, Top-5 99.27%", "decision": "Congelado LTD-HYBRID-FINAL (solución simple 08D).", "evidence": "configs/models/LTD-HYBRID-FINAL.yaml"}, {"id": "08B-MICRO", "parent_id": "G-HYBRID", "group": "hybrid", "label": "08B MICRO-FINAL", "subtitle": "CNN + Transformer (dir+size)", "status": "FROZEN", "hypothesis": "Baseline Micro limpio con partición temporal estricta.", "method": "30 épocas, seed 42, 3,000 posiciones dirección+tamaño.", "metrics": "Fold-B: Acc 86.32%, F1 85.75%, Top-5 98.27%, MRR 0.9146", "decision": "Congelado como rama Micro canónica.", "evidence": "docs/evidence/MICRO-TEMPORAL-V1/08B_manifest.json"}, {"id": "08C-08D-FUSION", "parent_id": "G-HYBRID", "group": "hybrid", "label": "08C–08D Fusión 0.45/0.55", "subtitle": "Macro rescata 53.29% errores Micro", "status": "PROMOTED", "hypothesis": "¿Cuán complementarias son las ramas Micro y Macro?", "method": "Auditoría pareada (oracle 93.61%) + fusión geométrica fija.", "metrics": "Fold-B Acc: 86.32% → 92.05% (+5.72 pp) | MRR 0.9519", "decision": "Congelado como LTD-HYBRID-FINAL.", "evidence": "docs/evidence/LTD-HYBRID-DEV/08D_manifest.json"}, {"id": "08F-08G-REJ", "parent_id": "08C-08D-FUSION", "group": "hybrid", "label": "08F Gate & 08G Reranker", "subtitle": "Refinamientos híbridos cerrados", "status": "REJECTED", "hypothesis": "¿Un alpha adaptativo (08F) o un reranker residual (08G) aprovechan el headroom residual?", "method": "Logistic gate y reranker de candidatos en DEV.", "metrics": "08F: -0.46 pp F1 | 08G: -0.43 pp F1 (-70 aciertos netos)", "decision": "Rechazados; stop rule híbrido.", "evidence": "docs/evidence/LTD-HYBRID-DEV/08G_manifest.json"}, {"id": "G-HOLDOUT", "parent_id": "LTD-ATTACK", "group": "holdout", "label": "5. Holdout y Concept Drift", "subtitle": "09B Internal · 10B Future-B · 10C", "status": "FROZEN", "hypothesis": "¿Cuánto retiene LTD-Hybrid congelado al pasar de 09B a Future-B (74 días después)?", "method": "Evaluación congelada de una sola apertura sin adaptación.", "metrics": "09B: 97.44% → Future-B: 49.45% (retención 50.75%, Top-5 80.56%)", "decision": "Ambos holdouts abiertos y congelados; prohibido usarlos para selección futura.", "evidence": "docs/evidence/FINAL/"}, {"id": "09B-INT", "parent_id": "G-HOLDOUT", "group": "holdout", "label": "09B Internal Test", "subtitle": "14,687 trazas · 11 días", "status": "FROZEN", "hypothesis": "Validación confirmatoria en los últimos 11 días del periodo histórico.", "method": "Refit 09A en todo DEV (57,916) con arquitecturas congeladas.", "metrics": "Hybrid 97.44% | Micro 95.00% | Macro 84.07% | Top-5 99.82%", "decision": "Hybrid supera a Micro en +2.44 pp Acc y +2.56 pp F1.", "evidence": "docs/evidence/FINAL/09B_manifest_internal_test.json"}, {"id": "10B-FUT", "parent_id": "G-HOLDOUT", "group": "holdout", "label": "10B Future-B (Track A & B)", "subtitle": "18,543 trazas · 16 días", "status": "FROZEN", "hypothesis": "Cuantificar deterioro temporal y mitigación del híbrido congelado.", "method": "Track A (DEV_FROZEN primario) vs Track B (Full-Historical refit F secundario).", "metrics": "Track A: Hybrid 49.45% vs Micro 43.12% (+6.34 pp) | Track B: Hybrid 30.24% vs Micro 22.20%", "decision": "Concept drift severo pero mitigado; Track B requiere análisis separado.", "evidence": "docs/RESULTS_HISTORY.md"}, {"id": "10C-ABL", "parent_id": "10B-FUT", "group": "holdout", "label": "10C Ablación Mecanicista", "subtitle": "Post-hoc sobre scores guardados", "status": "DIAGNOSTIC", "hypothesis": "¿Qué componente Macro (XGB vs LTD) explica la ganancia en Future-B?", "method": "Eliminación y sustitución de ramas sin reentrenar.", "metrics": "Refit D: sin XGB -4.79 pp, sin LTD +0.29 pp (IC cruza 0) | Refit F: sin LTD +2.33 pp", "decision": "XGB es la fuente dominante en D; LTD aporta señal condicional al régimen.", "evidence": "paper/approved_tables/table_06_component_ablation.tex"}, {"id": "G-ROBUST", "parent_id": "LTD-ATTACK", "group": "robustness", "label": "6. Robustez Temporal (P11–P15)", "subtitle": "Historical-only sin adaptación", "status": "RETAINED", "hypothesis": "¿Podemos adquirir mayor robustez temporal durante entrenamiento en modelos congelados?", "method": "Baterías sistemáticas sobre ORIGIN14/ORIGIN28 (NEAR/MID/FAR) con gates predeclarados.", "metrics": "11L Macro +0.579 pp (pass) | 12A/13B/15B/15C-D no promovidos al Hybrid", "decision": "No se altera LTD-HYBRID-FINAL; emergen principios de diversidad temporal.", "evidence": "docs/research/P15_SCIENTIFIC_MILESTONE_20261012.md"}, {"id": "P11-CLOSED", "parent_id": "G-ROBUST", "group": "robustness", "label": "11A/C/D/E/G/I/J Cerradas", "subtitle": "7 hipótesis negativas Macro", "status": "REJECTED", "hypothesis": "Features solo estables (11A), invarianza contrastiva (11C), prototipos (11D), trayectorias lineales (11E), pseudo-refresh (11G), GroupDRO (11I/J).", "method": "Evaluación FAR Historical con day-block bootstrap.", "metrics": "11A -7.88 pp | 11C -4.60 pp | 11G -0.37 pp | 11J -0.72 pp", "decision": "Familias cerradas: forzar invarianza o actualizar pseudo-etiquetas degrada rendimiento.", "evidence": "docs/evidence/LTD-ROBUSTNESS-PHASE11/"}, {"id": "11F-ORACLE", "parent_id": "G-ROBUST", "group": "robustness", "label": "11F Oracle Refresh", "subtitle": "Diagnóstico causal (no desplegable)", "status": "DIAGNOSTIC", "hypothesis": "¿La memoria obsoleta (stale memory) es una causa real de degradación en LTD?", "method": "Actualización causal de perfiles diarios con etiquetas reales tras puntuar cada día.", "metrics": "FAR Fusion: +2.16 pp (O14) y +1.13 pp (O28); CI 100% positivo", "decision": "Mecanismo confirmado, pero fuera de alcance operativo (requiere etiquetas futuras).", "evidence": "docs/evidence/LTD-ROBUSTNESS-PHASE11/11F_manifest.json"}, {"id": "11L-12A", "parent_id": "G-ROBUST", "group": "robustness", "label": "11L Macro Robusto → 12A Hybrid", "subtitle": "TEMPORAL_SYMMETRIC3 × MULTISCALE5", "status": "RETAINED", "hypothesis": "¿Combinar expertos temporales XGB (11H) y memoria multiescala LTD (11B) sobrevive dentro del Hybrid?", "method": "Factorial 11B×11H (11L) integrado sin tuning en Hybrid (12A).", "metrics": "11L FAR: +0.579 pp (PASS) | 12A Hybrid FAR: +0.2095 pp < gate +0.25 pp (FAIL)", "decision": "11L retenido como hallazgo Macro; LTD-HYBRID-FINAL no se modifica.", "evidence": "docs/evidence/LTD-ROBUSTNESS-PHASE12/12A_manifest.json"}, {"id": "13A-13B", "parent_id": "G-ROBUST", "group": "robustness", "label": "13A–13B Micro Temporal", "subtitle": "Control de igual presupuesto (T3 vs U3)", "status": "REJECTED", "hypothesis": "¿El salto de +6.45 pp en 13A se debe a temporalidad específica o a ensembling genérico?", "method": "Comparación T3_S42 (EARLY/UNIFORM/LATE) vs U3 (3 seeds uniformes).", "metrics": "13A vs U1: +6.45 pp FAR | 13B: T3 falla gate vs U3 en ORIGIN14", "decision": "Sin promoción; gran parte del beneficio provenía de ensembling.", "evidence": "docs/research/P13_B1_CLOSEOUT_20261012.md"}, {"id": "14A-15D", "parent_id": "G-ROBUST", "group": "robustness", "label": "14A–15D Gap Top-5 y Fusión", "subtitle": "14A/B · 15A-MECH · 15B · 15C/D", "status": "DIAGNOSTIC", "hypothesis": "Caracterizar el gap Top-1/Top-5 (31.11 pp en rangos 2–5) y probar agregadores alternativos o M1 en Hybrid.", "method": "Análisis de rangos, rescate/daño pareado, fusión aritmética/RRF (15B), incertidumbre pareada M0/M1 (15D).", "metrics": "15B: aritmética -1.13 pp, RRF -3.26 pp | 15D Hybrid M1-M0: +0.38 pp (O14), -0.24 pp (O28)", "decision": "Cerrado P15 sin promociones; evidencia congelada para el artículo.", "evidence": "docs/research/P15D_FINAL_CHECKPOINT_CLOSEOUT_20261012.md"}, {"id": "G-SOTA", "parent_id": "LTD-ATTACK", "group": "sota", "label": "7. Benchmark SOTA (7 Baselines)", "subtitle": "Zeus · Nov 2026 · Source-Adapted", "status": "FROZEN", "hypothesis": "¿Cómo se comporta LTD-Hybrid frente a 7 métodos WF del estado del arte bajo el mismo protocolo cronológico?", "method": "Código fuente de autores adaptado a 65 clases, DEV-only, evaluación congelada en 09B y Future-B.", "metrics": "LTD-Hybrid lidera Top-1 en ambas cohortes (97.44% y 49.45%)", "decision": "Cierre científico completado; 14/14 Holm-14 exacto post hoc, 0/14 Holm-168 MC.", "evidence": "docs/research/sota_2026/SCIENTIFIC_CLOSEOUT_20261113.md"}, {"id": "SOTA-TOP", "parent_id": "G-SOTA", "group": "sota", "label": "Competidores Más Fuertes", "subtitle": "Var-CNN dir · RoFiRe 10× · DF", "status": "FROZEN", "hypothesis": "Comparación contra los 3 baselines adaptados más competitivos.", "method": "Mismo split DEV (57,916) y evaluación congelada.", "metrics": "Var-CNN dir: 91.37% → 44.55% (Top-5 80.98%) | RoFiRe 10×: 94.21% → 40.57% | DF: 93.65% → 39.23%", "decision": "Hybrid supera en +3.23 pp (09B vs RoFiRe) y +4.90 pp (Future-B vs Var-CNN).", "evidence": "paper/approved_tables/table_03_main_performance.tex"}, {"id": "SOTA-MID", "parent_id": "G-SOTA", "group": "sota", "label": "Representación & Timing", "subtitle": "NetCLR · Swallow v2 · Tik-Tok · WFCAT", "status": "FROZEN", "hypothesis": "Evaluar métodos autosupervisados y basados en temporización bajo shift de 74 días.", "method": "Preentrenamiento Historical-only y representaciones DT/CIF/IAT adaptadas.", "metrics": "NetCLR: 28.65% | Swallow BNtrain v2: 26.62% | Tik-Tok: 17.68% | WFCAT IAT: 3.72% (Future-B)", "decision": "Degradación más severa; procedencia temporal de WFCAT marcada como limitación.", "evidence": "paper/approved_tables/table_02_baseline_adaptation.tex"}, {"id": "SOTA-EXCL", "parent_id": "G-SOTA", "group": "sota", "label": "Excluidos del Ranking", "subtitle": "Swallow v1 · CUMUL · Proteus", "status": "EXCLUDED", "hypothesis": "Garantizar validez comparativa evitando baselines colapsados o incomparables.", "method": "Auditoría de fidelidad funcional de código fuente.", "metrics": "Swallow BYOL v1 colapsado | CUMUL terceros incompleto | Proteus usa adaptación futura", "decision": "Excluidos formalmente del ranking principal y documentados en limitaciones.", "evidence": "docs/research/article_evidence/SOTA_ADAPTED_METHOD_VALIDITY_AUDIT_20261112.md"}, {"id": "G-NEXT", "parent_id": "LTD-ATTACK", "group": "future", "label": "8. Continuidad y Nuevas Ramas", "subtitle": "Publicación · Suplementos · Exploración", "status": "NEXT", "hypothesis": "Cerrar el manuscrito camera-ready y habilitar nuevas ramas científicas reproducibles.", "method": "Gobierno en docs/governance/, auditoría de certificados Zeus y hoja de ruta por fases.", "metrics": "10/11 secciones aprobadas | 7 figuras en Figma | PR #1 abierto", "decision": "Priorizar cierre editorial/suplementos y abrir nuevas ramas solo tras validación.", "evidence": "docs/governance/TASK_MATRIX.md"}, {"id": "NEXT-PAPER", "parent_id": "G-NEXT", "group": "future", "label": "Cierre Editorial & S1/S2", "subtitle": "Sec 10 · 31 citas · Certificados Zeus", "status": "NEXT", "hypothesis": "Completar todos los requisitos de reproducibilidad y envío a venue.", "method": "Extraer certificados de Zeus, normalizar BibTeX, exportar 7 figuras Figma y aprobar Sec 10.", "metrics": "Pendientes P0: T-00 (disco Zeus), T-01, T-02, T-03", "decision": "Frente inmediato de mayor retorno científico.", "evidence": "docs/governance/PROJECT_STATE.md"}, {"id": "NEXT-DATASETC", "parent_id": "G-NEXT", "group": "future", "label": "Dataset C (Validación Virgen)", "subtitle": "Perseo · QA_ONLY (NTP pendiente)", "status": "NEXT", "hypothesis": "Obtener evidencia prospectiva independiente fuera de los 65 sitios retrospectivos.", "method": "Corregir sincronización NTP en Perseo (~49 min desfase) y reactivar recolección controlada.", "metrics": "Actualmente QA_ONLY · cron inactivo · /data 300 GB libres", "decision": "Mantener aislado del artículo retrospectivo actual hasta certificar NTP.", "evidence": "docs/research/CHECKPOINT_20261102_SOTA_S3_DATASET_C_PARALLEL.md"}, {"id": "NEXT-BRANCHES", "parent_id": "G-NEXT", "group": "future", "label": "Futuras Ramas de Investigación", "subtitle": "Espacio abierto para ramificar", "status": "NEXT", "hypothesis": "Explorar cierre del gap Top-5→Top-1 (31.11 pp), multi-seed SOTA, freshness controlada (Fase 16) y open-world / defensas WF.", "method": "Añadir nuevas ramas hijas directamente desde este mapa mental y registrar ID experimental.", "metrics": "Headroom descriptivo Future-B: 49.45% Top-1 vs 80.56% Top-5", "decision": "Lista para recibir nuevas hipótesis tras el cierre editorial.", "evidence": "docs/research/P14_TOP5_GAP_RESEARCH_ROADMAP_20261012.md"}]};
+
+const STATUS_META = {
+  FROZEN:     { label: "Congelado",   color: "#2563eb", bg: "#dbeafe", fg: "#1e3a8a" },
+  PROMOTED:   { label: "Promovido",   color: "#16a34a", bg: "#dcfce7", fg: "#14532d" },
+  RETAINED:   { label: "Retenido",    color: "#0d9488", bg: "#ccfbf1", fg: "#134e4a" },
+  DIAGNOSTIC: { label: "Diagnóstico", color: "#7c3aed", bg: "#ede9fe", fg: "#4c1d95" },
+  REJECTED:   { label: "Descartado",  color: "#dc2626", bg: "#fee2e2", fg: "#7f1d1d" },
+  EXCLUDED:   { label: "Excluido",    color: "#ea580c", bg: "#ffedd5", fg: "#7c2d12" },
+  LEGACY:     { label: "Histórico",   color: "#64748b", bg: "#e2e8f0", fg: "#334155" },
+  NEXT:       { label: "Próxima rama",color: "#d97706", bg: "#fef3c7", fg: "#78350f" }
+};
+
+let nodes = JSON.parse(JSON.stringify(TREE_DATA.nodes));
+let collapsed = new Set(["G-LEGACY", "G-MACRO-V2", "G-MACRO-LTD"]);
+let selectedId = "LTD-ATTACK";
+let activeStatus = "ALL";
+let searchQuery = "";
+
+let view = { x: 40, y: 20, scale: 0.85 };
+let dragging = false;
+let dragStart = { x: 0, y: 0 };
+
+const svg = document.getElementById("mindmap");
+const wrap = document.getElementById("canvasWrap");
+
+function getChildren(id) {
+  return nodes.filter(n => n.parent_id === id);
+}
+
+function buildFilters() {
+  const container = document.getElementById("statusFilters");
+  container.innerHTML = "";
+  const allChip = document.createElement("div");
+  allChip.className = "chip" + (activeStatus === "ALL" ? " active" : "");
+  allChip.textContent = "Todos (" + nodes.length + ")";
+  allChip.onclick = () => { activeStatus = "ALL"; buildFilters(); render(); };
+  container.appendChild(allChip);
+
+  Object.entries(STATUS_META).forEach(([key, meta]) => {
+    const count = nodes.filter(n => n.status === key).length;
+    if (!count) return;
+    const chip = document.createElement("div");
+    chip.className = "chip" + (activeStatus === key ? " active" : "");
+    chip.innerHTML = `<span class="dot" style="background:${meta.color}"></span>${meta.label} (${count})`;
+    chip.onclick = () => {
+      activeStatus = activeStatus === key ? "ALL" : key;
+      buildFilters();
+      render();
+    };
+    container.appendChild(chip);
+  });
+}
+
+function computeLayout() {
+  const NODE_W = 218;
+  const NODE_H = 54;
+  const H_GAP = 72;
+  const V_GAP = 16;
+
+  const visibleNodes = [];
+  const edges = [];
+
+  function measure(id, depth) {
+    const node = nodes.find(n => n.id === id);
+    if (!node) return { height: NODE_H, sub: [] };
+    const kids = collapsed.has(id) ? [] : getChildren(id);
+    if (!kids.length) {
+      return { node, depth, height: NODE_H, children: [] };
+    }
+    const sub = kids.map(k => measure(k.id, depth + 1));
+    const totalH = sub.reduce((acc, s) => acc + s.height, 0) + V_GAP * (sub.length - 1);
+    return { node, depth, height: Math.max(NODE_H, totalH), children: sub };
+  }
+
+  function place(tree, x, yTop) {
+    const yCenter = yTop + tree.height / 2;
+    const pos = { node: tree.node, x, y: yCenter - NODE_H / 2, w: NODE_W, h: NODE_H, depth: tree.depth };
+    visibleNodes.push(pos);
+    let curY = yTop;
+    tree.children.forEach(ch => {
+      const chPos = place(ch, x + NODE_W + H_GAP, curY);
+      edges.push({ from: pos, to: chPos });
+      curY += ch.height + V_GAP;
+    });
+    return pos;
+  }
+
+  const rootTree = measure("LTD-ATTACK", 0);
+  place(rootTree, 24, 24);
+  return { visibleNodes, edges };
+}
+
+function matchesFilter(node) {
+  const stOk = activeStatus === "ALL" || node.status === activeStatus;
+  if (!stOk) return false;
+  if (!searchQuery) return true;
+  const hay = (node.id + " " + node.label + " " + node.subtitle + " " + node.metrics + " " + node.hypothesis).toLowerCase();
+  return hay.includes(searchQuery.toLowerCase());
+}
+
+function render() {
+  document.getElementById("nodeCount").textContent = nodes.length + " ramas";
+  const { visibleNodes, edges } = computeLayout();
+  svg.innerHTML = "";
+
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.scale})`);
+  svg.appendChild(g);
+
+  edges.forEach(e => {
+    const x1 = e.from.x + e.from.w;
+    const y1 = e.from.y + e.from.h / 2;
+    const x2 = e.to.x;
+    const y2 = e.to.y + e.to.h / 2;
+    const mx = (x1 + x2) / 2;
+    const meta = STATUS_META[e.to.node.status] || STATUS_META.FROZEN;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", meta.color);
+    path.setAttribute("stroke-width", e.to.node.status === "REJECTED" ? "1.5" : "2.2");
+    path.setAttribute("stroke-opacity", matchesFilter(e.to.node) ? "0.65" : "0.18");
+    if (e.to.node.status === "NEXT" || e.to.node.status === "REJECTED") {
+      path.setAttribute("stroke-dasharray", "5,4");
+    }
+    g.appendChild(path);
+  });
+
+  visibleNodes.forEach(item => {
+    const n = item.node;
+    const meta = STATUS_META[n.status] || STATUS_META.FROZEN;
+    const match = matchesFilter(n);
+    const isSel = n.id === selectedId;
+    const kids = getChildren(n.id);
+    const isCol = collapsed.has(n.id);
+
+    const ng = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    ng.setAttribute("transform", `translate(${item.x},${item.y})`);
+    ng.setAttribute("opacity", match ? "1" : "0.24");
+    ng.style.cursor = "pointer";
+
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("width", item.w);
+    rect.setAttribute("height", item.h);
+    rect.setAttribute("rx", n.parent_id === null ? "14" : "10");
+    rect.setAttribute("fill", n.parent_id === null ? meta.color : "var(--background, #ffffff)");
+    rect.setAttribute("stroke", isSel ? "#0f172a" : meta.color);
+    rect.setAttribute("stroke-width", isSel ? "2.8" : "1.8");
+    ng.appendChild(rect);
+
+    if (n.parent_id !== null) {
+      const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      bar.setAttribute("x", "0");
+      bar.setAttribute("y", "0");
+      bar.setAttribute("width", "6");
+      bar.setAttribute("height", item.h);
+      bar.setAttribute("rx", "3");
+      bar.setAttribute("fill", meta.color);
+      ng.appendChild(bar);
+    }
+
+    const title = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    title.setAttribute("x", n.parent_id === null ? "14" : "14");
+    title.setAttribute("y", "22");
+    title.setAttribute("font-size", n.parent_id === null ? "14" : "12");
+    title.setAttribute("font-weight", "700");
+    title.setAttribute("fill", n.parent_id === null ? "#ffffff" : "var(--foreground, #171717)");
+    title.textContent = n.label.length > 28 ? n.label.slice(0, 27) + "…" : n.label;
+    ng.appendChild(title);
+
+    const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    sub.setAttribute("x", "14");
+    sub.setAttribute("y", "40");
+    sub.setAttribute("font-size", "10.5");
+    sub.setAttribute("fill", n.parent_id === null ? "#e0e7ff" : "var(--muted-foreground, #64748b)");
+    const subTxt = n.subtitle || n.status;
+    sub.textContent = subTxt.length > 33 ? subTxt.slice(0, 32) + "…" : subTxt;
+    ng.appendChild(sub);
+
+    if (kids.length > 0) {
+      const badgeG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      badgeG.setAttribute("transform", `translate(${item.w - 10}, ${item.h / 2})`);
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("r", "10");
+      c.setAttribute("fill", isCol ? meta.color : "var(--card, #f8fafc)");
+      c.setAttribute("stroke", meta.color);
+      c.setAttribute("stroke-width", "1.6");
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("y", "3.5");
+      t.setAttribute("font-size", "10");
+      t.setAttribute("font-weight", "700");
+      t.setAttribute("fill", isCol ? "#ffffff" : meta.color);
+      t.textContent = isCol ? ("+" + kids.length) : "−";
+      badgeG.appendChild(c);
+      badgeG.appendChild(t);
+      badgeG.onclick = (ev) => {
+        ev.stopPropagation();
+        if (collapsed.has(n.id)) collapsed.delete(n.id); else collapsed.add(n.id);
+        render();
+      };
+      ng.appendChild(badgeG);
+    }
+
+    ng.onclick = (ev) => {
+      ev.stopPropagation();
+      selectedId = n.id;
+      updateInspector();
+      render();
+    };
+    ng.ondblclick = (ev) => {
+      ev.stopPropagation();
+      if (kids.length) {
+        if (collapsed.has(n.id)) collapsed.delete(n.id); else collapsed.add(n.id);
+        render();
+      }
+    };
+
+    g.appendChild(ng);
+  });
+}
+
+function updateInspector() {
+  const n = nodes.find(x => x.id === selectedId) || nodes[0];
+  const meta = STATUS_META[n.status] || STATUS_META.FROZEN;
+  const badge = document.getElementById("insBadge");
+  badge.textContent = meta.label.toUpperCase() + " · " + n.id;
+  badge.style.background = meta.bg;
+  badge.style.color = meta.fg;
+  document.getElementById("insTitle").textContent = n.label;
+  document.getElementById("insSub").textContent = n.subtitle || "";
+  document.getElementById("insHyp").textContent = n.hypothesis || "—";
+  document.getElementById("insMethod").textContent = n.method || "—";
+  document.getElementById("insMetrics").textContent = n.metrics || "—";
+  document.getElementById("insDec").textContent = n.decision || "—";
+  document.getElementById("insEv").textContent = n.evidence || "—";
+}
+
+function fitView() {
+  const { visibleNodes } = computeLayout();
+  if (!visibleNodes.length) return;
+  const minX = Math.min(...visibleNodes.map(v => v.x));
+  const minY = Math.min(...visibleNodes.map(v => v.y));
+  const maxX = Math.max(...visibleNodes.map(v => v.x + v.w));
+  const maxY = Math.max(...visibleNodes.map(v => v.y + v.h));
+  const bw = maxX - minX + 40;
+  const bh = maxY - minY + 40;
+  const rect = wrap.getBoundingClientRect();
+  const scale = Math.min(1.05, Math.max(0.35, Math.min(rect.width / bw, rect.height / bh)));
+  view.scale = scale;
+  view.x = (rect.width - bw * scale) / 2 - minX * scale + 20 * scale;
+  view.y = (rect.height - bh * scale) / 2 - minY * scale + 20 * scale;
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+wrap.addEventListener("mousedown", e => {
+  dragging = true;
+  dragStart = { x: e.clientX - view.x, y: e.clientY - view.y };
+});
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  view.x = e.clientX - dragStart.x;
+  view.y = e.clientY - dragStart.y;
+  render();
+});
+window.addEventListener("mouseup", () => { dragging = false; });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  view.scale = Math.min(1.8, Math.max(0.28, view.scale * factor));
+  render();
+}, { passive: false });
+
+document.getElementById("searchBox").addEventListener("input", e => {
+  searchQuery = e.target.value.trim();
+  render();
+});
+document.getElementById("btnFit").onclick = fitView;
+document.getElementById("btnExpandAll").onclick = () => { collapsed.clear(); fitView(); };
+document.getElementById("btnCollapseL2").onclick = () => {
+  collapsed = new Set(nodes.filter(n => n.parent_id === "LTD-ATTACK").map(n => n.id));
+  fitView();
+};
+document.getElementById("btnToggleChildren").onclick = () => {
+  if (collapsed.has(selectedId)) collapsed.delete(selectedId); else collapsed.add(selectedId);
+  render();
+};
+
+function openModal(defaultParent) {
+  const sel = document.getElementById("newParent");
+  sel.innerHTML = "";
+  nodes.forEach(n => {
+    const opt = document.createElement("option");
+    opt.value = n.id;
+    opt.textContent = n.id + " — " + n.label;
+    if (n.id === defaultParent) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+document.getElementById("btnAddBranch").onclick = () => openModal(selectedId);
+document.getElementById("btnAddChild").onclick = () => openModal(selectedId);
+document.getElementById("btnCancelModal").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+document.getElementById("btnSaveModal").onclick = () => {
+  const id = document.getElementById("newId").value.trim() || ("EXP-" + (nodes.length + 1));
+  const label = document.getElementById("newLabel").value.trim() || "Nueva rama";
+  const parent_id = document.getElementById("newParent").value;
+  const parent = nodes.find(n => n.id === parent_id);
+  const newNode = {
+    id,
+    parent_id,
+    group: parent ? parent.group : "future",
+    label,
+    subtitle: "Borrador interactivo",
+    status: document.getElementById("newStatus").value,
+    hypothesis: document.getElementById("newHyp").value.trim() || "Por definir",
+    method: "Borrador desde mapa mental",
+    metrics: document.getElementById("newMetrics").value.trim() || "Pendiente",
+    decision: "Borrador pendiente de versionar en GitHub",
+    evidence: "docs/governance/research_tree.json"
+  };
+  nodes.push(newNode);
+  collapsed.delete(parent_id);
+  selectedId = id;
+  document.getElementById("modalBackdrop").classList.remove("open");
+  buildFilters();
+  updateInspector();
+  render();
+  showToast("Rama añadida. Pulsa 'Copiar JSON' para versionarla.");
+};
+
+document.getElementById("btnExportJson").onclick = async () => {
+  const payload = JSON.stringify({ meta: TREE_DATA.meta, nodes }, null, 2);
+  try {
+    await navigator.clipboard.writeText(payload);
+    showToast("JSON actualizado copiado al portapapeles");
+  } catch {
+    showToast("No se pudo copiar automáticamente");
+  }
+};
+
+buildFilters();
+updateInspector();
+setTimeout(fitView, 60);
+</script>
+</body>
+</html>
