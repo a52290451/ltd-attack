@@ -1,0 +1,7 @@
+<!-- VARIANT MANUSCRIPT | Section 11 | DRAFT 2026-12-14 -->
+
+# 11. Conclusion and Future Work
+
+We demonstrated that strictly historical-only, multi-objective tabular feature engineering (`BASE-128` + `XGBoost`) provides a simple, leak-free, and model-agnostic robustness layer for deep Tor website fingerprinting classifiers under temporal distribution shift. Selected exclusively on chronological historical development folds from 45 candidates, symmetric `0.50 / 0.50` geometric probability fusion yields two decisive empirical findings across 91,146 Tor traces and 65 monitored websites: (1) our frozen `Micro + XGB-BASE128` hybrid achieves **97.10%** internal and **49.83%** future top-1 accuracy (**81.04%** top-5), outperforming all seven source-adapted SOTA baselines in **14/14** paired contrasts (exact Holm-14 $p \le 0.0068$); and (2) pairing the exact same frozen `XGB-BASE128` branch with *every* evaluated deep model produces statistically significant accuracy gains in **16/16** model–cohort combinations (exact Holm-16 $p \le 0.0078$), raising future accuracy by **+3.90 pp to +13.95 pp** without test-time adaptation or auxiliary reference banks.
+
+Future work includes prospective blind validation on independently acquired traffic (with synchronized NTP provenance), multi-seed evaluation of adapted baselines, extension to open-world and defended Tor traffic, and investigation of the remaining Top-5 to Top-1 ranking gap (31.21 pp in `Micro + XGB` on `Future-B`).

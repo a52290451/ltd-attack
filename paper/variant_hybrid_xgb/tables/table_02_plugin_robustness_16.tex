@@ -1,0 +1,29 @@
+% VARIANT MANUSCRIPT (MICRO+XGB) | Table 2 | Plugin Robustness Across All 8 Deep Models (16/16 Holm-16)
+\begin{table*}[t]
+\centering
+\caption{Model-agnostic robustness gain from fusing frozen \texttt{XGB-BASE128} (symmetric 0.50/0.50 geometric fusion) with all eight deep WF models across the internal (09B) and future (Future-B) cohorts.}
+\label{tab:variant_plugin_16}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Internal 09B ($n=14{,}687$, 11 days)} & \multicolumn{3}{c}{Future-B ($n=18{,}543$, 16 days)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Deep Model & Base (\%) & +XGB (\%) & $\Delta$ [95\% CI] (pp) & Base (\%) & +XGB (\%) & $\Delta$ [95\% CI] (pp) \\
+\midrule
+LTD-Micro & 95.00 & \textbf{97.10} & +2.10 [+1.78, +2.40]$^{\dagger}$ & 43.12 & \textbf{49.83} & +6.71 [+6.46, +7.01]$^{\ddagger}$ \\
+Var-CNN (dir) & 91.37 & 94.40 & +3.02 [+2.74, +3.24]$^{\dagger}$ & 44.55 & 48.45 & +3.90 [+3.53, +4.29]$^{\ddagger}$ \\
+RoFiRe (10$\times$) & 94.21 & 95.67 & +1.46 [+1.08, +1.87]$^{\dagger}$ & 40.57 & 45.18 & +4.62 [+3.96, +5.25]$^{\ddagger}$ \\
+DF & 93.65 & 95.41 & +1.76 [+1.56, +1.96]$^{\dagger}$ & 39.23 & 44.11 & +4.88 [+4.34, +5.47]$^{\ddagger}$ \\
+NetCLR & 93.03 & 94.84 & +1.81 [+1.51, +2.15]$^{\dagger}$ & 28.65 & 33.71 & +5.06 [+4.51, +5.57]$^{\ddagger}$ \\
+Swallow (v2) & 92.61 & 95.88 & +3.27 [+2.86, +3.64]$^{\dagger}$ & 26.62 & 39.35 & +12.73 [+12.27, +13.20]$^{\ddagger}$ \\
+Tik-Tok & 93.99 & 95.40 & +1.41 [+1.05, +1.73]$^{\dagger}$ & 17.68 & 25.64 & +7.95 [+7.48, +8.38]$^{\ddagger}$ \\
+WFCAT (IAT) & 94.08 & 97.51 & +3.42 [+3.23, +3.63]$^{\dagger}$ & 3.72 & 17.67 & +13.95 [+13.47, +14.38]$^{\ddagger}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Note:} All 16/16 contrasts are statistically significant under exact two-sided date-block sign-flip tests with Holm-16 correction: $^{\dagger}p_{\text{Holm-16}}=0.007812$ ($2/2048$); $^{\ddagger}p_{\text{Holm-16}}=0.000488$ ($2/65536$). CIs are 2,500 paired capture-day bootstrap percentile intervals. Standalone \texttt{XGB-BASE128} achieves 82.48\% (09B) and 23.33\% (Future-B).
+\end{minipage}
+\end{table*}

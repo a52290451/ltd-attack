@@ -1,0 +1,30 @@
+% VARIANT MANUSCRIPT (MICRO+XGB) | Table 3 | Micro+XGB (50/50) vs 7 SOTA (14/14 Holm-14)
+\begin{table*}[t]
+\centering
+\caption{Paired top-1 accuracy contrasts between frozen \texttt{Micro + XGB (50/50)} and the seven standalone source-adapted SOTA baselines.}
+\label{tab:variant_vs_sota_14}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Comparator & Base Acc. (\%) & $\Delta$ (pp) & 95\% CI (pp) & Exact $p$ & Holm-14 \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Internal 09B} ($n=14{,}687$, 11 days; \texttt{Micro+XGB}: 97.10\%)} \\
+RoFiRe (10$\times$) & 94.21 & +2.89 & [+2.55, +3.19] & 0.000977 & 0.006836 \\
+WFCAT (IAT) & 94.08 & +3.02 & [+2.59, +3.43] & 0.000977 & 0.006836 \\
+Tik-Tok & 93.99 & +3.10 & [+2.76, +3.50] & 0.000977 & 0.006836 \\
+DF & 93.65 & +3.45 & [+3.06, +3.80] & 0.000977 & 0.006836 \\
+NetCLR & 93.03 & +4.07 & [+3.58, +4.56] & 0.000977 & 0.006836 \\
+Swallow (v2) & 92.61 & +4.49 & [+3.78, +5.14] & 0.000977 & 0.006836 \\
+Var-CNN (dir) & 91.37 & +5.73 & [+5.11, +6.25] & 0.000977 & 0.006836 \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Future-B} ($n=18{,}543$, 16 days; \texttt{Micro+XGB}: 49.83\%, Top-5: 81.04\%)} \\
+Var-CNN (dir) & 44.55 & +5.28 & [+4.05, +6.40] & 0.000061 & 0.000488 \\
+RoFiRe (10$\times$) & 40.57 & +9.26 & [+8.45, +10.02] & 0.000031 & 0.000427 \\
+DF & 39.23 & +10.60 & [+9.42, +11.59] & 0.000031 & 0.000427 \\
+NetCLR & 28.65 & +21.18 & [+20.16, +22.04] & 0.000031 & 0.000427 \\
+Swallow (v2) & 26.62 & +23.21 & [+21.97, +24.44] & 0.000031 & 0.000427 \\
+Tik-Tok & 17.68 & +32.15 & [+30.94, +33.11] & 0.000031 & 0.000427 \\
+WFCAT (IAT) & 3.72 & +46.11 & [+45.05, +47.11] & 0.000031 & 0.000427 \\
+\bottomrule
+\end{tabular}
+\end{table*}
