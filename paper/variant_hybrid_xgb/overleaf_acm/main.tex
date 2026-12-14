@@ -26,7 +26,7 @@ Website fingerprinting (WF) threatens the privacy of anonymous communication net
 
 We present a strictly historical-only, multi-objective feature selection methodology that jointly optimizes inter-site discriminability ($D$), temporal stability ($T$), site-level persistence ($P$), and dual-space redundancy reduction, yielding a compact 128-feature tabular representation (\texttt{BASE-128}) paired with a frozen \texttt{XGBoost} classifier. On a retrospective 65-site, undefended closed-world benchmark of 91,146 Tor TCP/TLS traces across 68 capture days, we evaluate symmetric geometric probability fusion (\texttt{0.50/0.50}, selected strictly on chronological historical development folds from 45 candidates) without test-time adaptation or auxiliary reference banks.
 
-Our evaluation establishes three main findings. First, fusing our sequential CNN--Transformer (\texttt{Micro}) with \texttt{XGB-BASE128} achieves \textbf{97.10\%} internal (11-day) and \textbf{49.83\%} future (16-day, 74-day gap; \textbf{81.04\%} top-5) accuracy, outperforming all seven source-adapted standalone baselines in \textbf{14/14} paired contrasts (exact Holm-14 $p \le 0.0068$). Second, fusing the exact same frozen \texttt{XGB-BASE128} branch with \emph{every} evaluated deep model yields statistically significant gains in \textbf{16/16} model--cohort pairs (exact Holm-16 $p \le 0.0078$), raising future accuracy by \textbf{+3.90~pp to +13.95~pp} and improving \textbf{44/65} websites (\texttt{Micro+XGB}) with a \textbf{3.00:1} rescue-to-harm ratio while cutting expected calibration error (ECE) by $>3\times$ (26.55\% $\to$ 8.04\%). Third, neural-only ensemble controls confirm that \texttt{XGB-BASE128} provides orthogonal signal beyond neural diversity: adding \texttt{XGB-BASE128} even on top of the strongest two-model neural ensemble (\texttt{Micro + Var-CNN}, 57.01\%) raises future accuracy to \textbf{59.06\%} (+2.05~pp, 16/16 future days positive, exact $p = 0.000031$) at negligible CPU fusion cost ($0.24~\mu\text{s}$/trace).
+Our evaluation establishes three main findings. First, fusing our sequential CNN--Transformer (\texttt{Micro}) with \texttt{XGB-BASE128} achieves \textbf{97.10\%} internal (11-day) and \textbf{49.83\%} future (16-day, 74-day gap; \textbf{81.04\%} top-5) accuracy, outperforming all seven source-adapted standalone baselines in \textbf{14/14} paired contrasts (exact Holm-14 $p \le 0.0068$). Second, across the complete \textbf{9$\times$9 pairwise cross-fusion matrix}, \texttt{XGB-BASE128} is the \emph{only} model that improves every single deep partner with zero regressions (\textbf{16/16} model--cohort gains, exact Holm-16 $p \le 0.0078$; +3.90 to +13.95~pp on \texttt{Future-B}) and further boosts \textbf{56/56} (28/28 per cohort) two-model deep ensembles when added as a third branch (reaching \textbf{59.06\%} future accuracy for \texttt{Micro + Var-CNN + XGB}, +2.05~pp, $p = 0.000031$), cutting expected calibration error (ECE) by $>3\times$ (26.55\% $\to$ 8.04\%). Third, a controlled feature-set ablation reveals that while \texttt{BASE-128} cuts dimensionality by 59\% and training time by $2.8\times$, retaining all 313 non-constant DEV features (\texttt{XGB-All313}) further raises future accuracy to \textbf{52.52\%} (\texttt{Micro+XGB}) and \textbf{52.39\%} (\texttt{Var-CNN+XGB}), showing that GBDT redundancy aids drift resilience.
 \end{abstract}
 
 \begin{CCSXML}
@@ -121,12 +121,11 @@ To prevent future-informed leakage, feature selection accesses \textbf{exclusive
   \item \textbf{Parsimonious Sizing (Stage 06B-R1):} Nested chronological DEV subsets evaluated with Logistic Regression (converged at \texttt{max\_iter=3000}, 0 warnings), Random Forest, and XGBoost plateau between 128 and 148 features, freezing \textbf{\texttt{BASE-128}} (mean DEV Macro-F1 68.83\%). Table~\ref{tab:base128_tax} details the exact composition of all 128 features across 8 traffic families.
 \end{enumerate}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
   \caption{Exact taxonomy of the frozen \texttt{BASE-128} feature set (selected strictly on 41-day historical DEV).}
   \label{tab:base128_tax}
-  \scriptsize
-  \setlength{\tabcolsep}{4pt}
+  \small
   \begin{tabular}{@{}lrl@{}}
     \toprule
     Feature Family & Count & Representative Descriptors \\
@@ -143,7 +142,7 @@ To prevent future-informed leakage, feature selection accesses \textbf{exclusive
     \textbf{Total frozen features} & \textbf{128} & \texttt{configs/features/MACRO-V2-BASE-128.txt} \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Frozen Model Specifications and Fusion Selection}
 \paragraph{Tabular Branch (\texttt{XGB-BASE128}).} Multi-class \texttt{XGBoost} trained on all 57,916 DEV traces with \texttt{n\_estimators=120}, \texttt{max\_depth=5}, \texttt{learning\_rate=0.10}, \texttt{min\_child\_weight=1}, \texttt{subsample=0.80}, \texttt{colsample\_bytree=0.80}, \texttt{reg\_lambda=1.0}, and \texttt{random\_state=42}.
@@ -287,15 +286,14 @@ Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}-
   \label{fig:main_perf}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
   \caption{Paired Top-1 contrasts: \texttt{Micro + XGB (50/50)} minus each standalone SOTA baseline (14/14 exact Holm-14 significant).}
   \label{tab:paired_14}
-  \scriptsize
-  \setlength{\tabcolsep}{3.2pt}
+  \small
   \begin{tabular}{@{}lrrrrr@{}}
     \toprule
-    Comparator & Base & $\Delta$ (pp) & 95\% CI & Exact $p$ & Holm-14 \\
+    Comparator & Base Acc.\ (\%) & $\Delta$ (pp) & 95\% CI (pp) & Exact $p$ & Holm-14 \\
     \midrule
     \multicolumn{6}{@{}l}{\textbf{Internal \texttt{09B}} ($n=14{,}687$, 11d; \texttt{Micro+XGB}: 97.10\%)} \\
     RoFiRe (10$\times$) & 94.21 & \textbf{+2.89} & [+2.55, +3.19] & 0.000977 & \textbf{0.006836} \\
@@ -306,7 +304,7 @@ Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}-
     Swallow (v2) & 92.61 & \textbf{+4.49} & [+3.78, +5.14] & 0.000977 & \textbf{0.006836} \\
     Var-CNN (dir) & 91.37 & \textbf{+5.73} & [+5.11, +6.25] & 0.000977 & \textbf{0.006836} \\
     \midrule
-    \multicolumn{6}{@{}l}{\textbf{Future-B} ($n=18{,}543$, 16d; \texttt{Micro+XGB}: 49.83\%, T5: 81.04\%)} \\
+    \multicolumn{6}{@{}l}{\textbf{Future-B} ($n=18{,}543$, 16d; \texttt{Micro+XGB}: 49.83\%, Top-5: 81.04\%)} \\
     Var-CNN (dir) & 44.55 & \textbf{+5.28} & [+4.05, +6.40] & 0.000061 & \textbf{0.000488} \\
     RoFiRe (10$\times$) & 40.57 & \textbf{+9.26} & [+8.45, +10.02] & 0.000031 & \textbf{0.000427} \\
     DF & 39.23 & \textbf{+10.60} & [+9.42, +11.59] & 0.000031 & \textbf{0.000427} \\
@@ -316,7 +314,7 @@ Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}-
     WFCAT (IAT) & 3.72 & \textbf{+46.11} & [+45.05, +47.11] & 0.000031 & \textbf{0.000427} \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{figure*}[t]
   \centering
@@ -331,8 +329,15 @@ Applying the exact same frozen \texttt{XGB-BASE128} branch (\texttt{0.50/0.50}) 
 \paragraph{Head-to-Head: \texttt{Micro+XGB} vs.\ \texttt{Var-CNN+XGB}.}
 Pairing \texttt{Var-CNN} with \texttt{XGB-BASE128} raises its future Top-1 to 48.45\% and its Top-5 to \textbf{83.86\%}. In a direct paired test on \texttt{Future-B}, \texttt{Micro+XGB} retains a significant Top-1 lead of \textbf{+1.38~pp} ($[+0.22, +2.39]$, exact $p=0.0395$; +2.70~pp on \texttt{09B}, $p=0.000977$), whereas \texttt{Var-CNN+XGB} leads future Top-5 by \textbf{+2.82~pp} ($[-3.78, -2.03]$, $p=0.000031$), highlighting complementary ranking strengths between convolutional and transformer backbones.
 
-\paragraph{Neural-Only Ensemble Controls (Does Tabular Signal Persist Beyond Neural Diversity?).}
-To verify that gains are not merely a generic two-model ensembling artifact, Table~\ref{tab:neural_ctrl} compares \texttt{Micro+XGB} against two-model neural ensembles (\texttt{50/50} geometric) and evaluates a 3-way ensemble adding \texttt{XGB-BASE128}. First, \texttt{Micro+XGB} outperforms the direction-only two-model SOTA ensemble \texttt{Var-CNN + RoFiRe} on both \texttt{09B} (+3.02~pp, $p=0.000977$) and \texttt{Future-B} (+1.40~pp, $[+0.34, +2.38]$, $p=0.0286$). Second, cross-modality two-deep ensembles combining \texttt{Micro} (dir+size) with a direction-only CNN (\texttt{Micro + Var-CNN}) reach 57.01\% on \texttt{Future-B}. Crucially, \textbf{adding \texttt{XGB-BASE128} on top of \texttt{Micro + Var-CNN}} pushes future accuracy to \textbf{59.06\%} (\textbf{88.79\%} Top-5, \textbf{71.88} MRR)---a gain of \textbf{+2.05~pp} ($[+1.64, +2.47]$, \textbf{16/16 future days positive}, exact $p=0.000031$; +0.88~pp on \texttt{09B}, 11/11 days, $p=0.000977$). This proves that \texttt{XGB-BASE128} contributes orthogonal structural information that even multi-architecture neural ensembles do not capture.
+\paragraph{Complete 9$\times$9 Cross-Fusion Matrix and 56/56 3-Way Proof.}
+To test whether tabular complementarity is unique across the entire benchmark, Figure~\ref{fig:matrix9x9} evaluates all $9\times 9$ symmetric geometric pairs among the eight deep models and \texttt{XGB-BASE128} on \texttt{Future-B}, and Table~\ref{tab:neural_ctrl} summarizes key neural-only controls. Two decisive patterns emerge:
+\begin{enumerate}
+  \item \textbf{Only \texttt{XGB-BASE128} has zero regressions:} Pairing two deep models frequently \emph{degrades} accuracy under drift (e.g., \texttt{Micro+NetCLR} $-2.64$~pp, \texttt{Micro+WFCAT} $-13.25$~pp, \texttt{Var-CNN+NetCLR} $-3.19$~pp). Across all nine models, \texttt{XGB-BASE128} is the \emph{only} branch that improves \textbf{8/8} partners on \texttt{09B} and \textbf{8/8} on \texttt{Future-B} (\textbf{16/16}).
+  \item \textbf{56/56 3-way gains on top of every 2-deep pair:} Adding frozen \texttt{XGB-BASE128} as a third branch improves \textbf{28/28} deep--deep pairs on \texttt{09B} (mean $+0.69$~pp; peak \textbf{98.58\%}) and \textbf{28/28} pairs on \texttt{Future-B} (mean \textbf{+5.16~pp}, range $+2.05$ to $+15.21$~pp), lifting the strongest 2-deep pair (\texttt{Micro + Var-CNN}, 57.01\%) to \textbf{59.06\%} Top-1 (\textbf{88.79\%} Top-5, \textbf{71.88} MRR; $+2.05$~pp, $[+1.64, +2.47]$, 16/16 days positive, exact $p=0.000031$).
+\end{enumerate}
+
+\paragraph{Feature-Set Ablation (\texttt{BASE-128} vs.\ \texttt{All-313}).}
+To isolate whether drift resilience stems from the tabular modality or specifically from $D/T/P$ pruning, we trained \texttt{XGB-All313} (all 313 non-constant DEV features, identical hyperparameters) strictly on the 57,916 DEV traces (Table~\ref{tab:ablation311}). Remarkably, \texttt{XGB-All313} outperforms \texttt{XGB-BASE128} standalone (32.55\% vs.\ 23.33\% on \texttt{Future-B}) and in \textbf{16/16} fused pairs, raising \texttt{Micro+XGB} to \textbf{52.52\%} (+2.69~pp) and \texttt{Var-CNN+XGB} to \textbf{52.39\%} (+3.94~pp). Meanwhile, \texttt{BASE-128} reduces feature dimensionality by \textbf{59.1\%} and training time by \textbf{2.8$\times$} (17.1~s vs.\ 48.0~s). This ablation yields an important scientific insight: \textbf{the primary driver of universal drift robustness is the historical-only tabular GBDT modality itself}, and retaining redundant backup features aids GBDTs when primary descriptors shift.
 
 \begin{table*}[t]
   \centering
@@ -387,27 +392,58 @@ To verify that gains are not merely a generic two-model ensembling artifact, Tab
   \label{fig:plugin_16}
 \end{figure*}
 
-\begin{table}[t]
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figure6_pairwise_9x9_matrix.png}
+  \caption{Complete 9$\times$9 pairwise symmetric geometric fusion matrix on \texttt{Future-B} ($n=18{,}543$, 74-day gap). Diagonal shows standalone Top-1 accuracy; off-diagonal shows 50/50 fusion with $\Delta$ relative to the row deep model. \texttt{XGB-BASE128} is the only partner achieving 8/8 gains with zero regressions, and improves 28/28 two-deep pairs on both cohorts (56/56) when added as a third branch.}
+  \label{fig:matrix9x9}
+\end{figure*}
+
+\begin{table*}[t]
   \centering
   \caption{Neural-only 2-model ensemble controls vs.\ tabular fusion on \texttt{09B} and \texttt{Future-B} (all symmetric geometric).}
   \label{tab:neural_ctrl}
-  \scriptsize
-  \setlength{\tabcolsep}{3pt}
+  \small
   \begin{tabular}{@{}lrrrr@{}}
     \toprule
-    Ensemble Configuration & 09B Acc & Fut Acc & Fut T5 & Fut MRR \\
+    Ensemble Configuration & 09B Acc.\ (\%) & Future-B Acc.\ (\%) & Future-B Top-5 (\%) & Future-B MRR$\times$100 \\
     \midrule
     Var-CNN + RoFiRe (2-Deep) & 94.08 & 48.43 & 83.08 & 63.36 \\
-    \textbf{Micro + XGB (1-Deep + Tab)} & \textbf{97.10} & \textbf{49.83} & 81.04 & 63.60 \\
+    \textbf{Micro + XGB-BASE128 (1-Deep + Tab)} & \textbf{97.10} & \textbf{49.83} & 81.04 & 63.60 \\
     Micro + DF (2-Deep) & 97.17 & 51.99 & 83.25 & 65.76 \\
     Micro + RoFiRe (2-Deep) & 96.94 & 53.81 & 84.37 & 67.24 \\
     Micro + Var-CNN (2-Deep) & 96.31 & 57.01 & 87.20 & 70.05 \\
     \midrule
-    \textbf{Micro + Var-CNN + XGB (3-Way)} & \textbf{97.19} & \textbf{59.06} & \textbf{88.79} & \textbf{71.88} \\
-    \multicolumn{5}{@{}l}{\emph{Gain of +XGB over Micro+Var-CNN: +2.05~pp ([+1.64,+2.47], 16/16d, $p$=0.000031)}} \\
+    \textbf{Micro + Var-CNN + XGB-BASE128 (3-Way)} & \textbf{97.19} & \textbf{59.06} & \textbf{88.79} & \textbf{71.88} \\
+    \multicolumn{5}{@{}l}{\emph{3-way gain across all 28 deep--deep pairs: 28/28 on \texttt{09B} (+0.69~pp avg); 28/28 on \texttt{Future-B} (+5.16~pp avg, +2.05 to +15.21~pp).}} \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Controlled feature-set ablation: \texttt{XGB-BASE128} (128 features, 17.1~s fit) vs.\ \texttt{XGB-All313} (313 non-constant DEV features, 48.0~s fit) fused 50/50 with every deep model on \texttt{09B} and \texttt{Future-B}.}
+  \label{tab:ablation311}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Internal \texttt{09B} Top-1 Acc.\ (\%)} & \multicolumn{3}{c}{Future-B Top-1 Acc.\ (\%)} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-7}
+    Model & +BASE-128 & +All-313 & $\Delta$ (128 $-$ 313) & +BASE-128 & +All-313 & $\Delta$ (128 $-$ 313) \\
+    \midrule
+    Standalone XGB & 82.48 & \textbf{85.18} & $-$2.70 & 23.33 & \textbf{32.55} & $-$9.22 \\
+    \midrule
+    Micro (CNN--Trans) & 97.10 & \textbf{97.26} & $-$0.16 & 49.83 & \textbf{52.52} & $-$2.69 \\
+    Var-CNN (dir) & 94.40 & \textbf{94.87} & $-$0.47 & 48.45 & \textbf{52.39} & $-$3.94 \\
+    RoFiRe (10$\times$) & 95.67 & \textbf{95.94} & $-$0.27 & 45.18 & \textbf{51.99} & $-$6.81 \\
+    DF & 95.41 & \textbf{95.87} & $-$0.46 & 44.11 & \textbf{49.56} & $-$5.45 \\
+    NetCLR & 94.84 & \textbf{95.35} & $-$0.51 & 33.71 & \textbf{36.93} & $-$3.22 \\
+    Swallow (v2) & 95.88 & \textbf{96.18} & $-$0.30 & 39.35 & \textbf{43.09} & $-$3.74 \\
+    Tik-Tok & 95.40 & \textbf{95.69} & $-$0.29 & 25.64 & \textbf{32.64} & $-$7.01 \\
+    WFCAT (IAT) & 97.51 & \textbf{97.60} & $-$0.10 & 17.67 & \textbf{23.37} & $-$5.70 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
 
 \subsection{Quantitative Mechanistic Validation and Cost}
 To ground our mechanistic interpretation in direct measurements rather than speculation, Table~\ref{tab:mech} quantifies error orthogonality, discordant rescue/harm, per-site breadth, and calibration (15-bin ECE) on \texttt{Future-B} ($n=18{,}543$):
@@ -417,32 +453,31 @@ To ground our mechanistic interpretation in direct measurements rather than spec
   \item \textbf{CPU latency:} Probability fusion over all 18,543 future traces takes \textbf{4.43~ms total} ($0.24~\mu\text{s}$/trace on CPU), excluding upstream PCAP-to-\texttt{BASE-128} feature extraction which runs linearly in packet count on CPU with zero GPU or reference-bank memory.
 \end{enumerate}
 
-\begin{table}[t]
+\begin{table*}[t]
   \centering
   \caption{Quantitative mechanistic diagnostics on \texttt{Future-B} ($n=18{,}543$, 16 days, 65 sites).}
   \label{tab:mech}
-  \scriptsize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{@{}lrrrr@{}}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
-    Model / Pair & ECE (\%) & Conf.\ (Err) & Rescue / Harm & Sites $\uparrow$ \\
+    Model / Pair & ECE (\%) & Mean Conf.\ (Errors) & Disagreement & Yule's $Q$ & Rescue / Harm (Ratio) & Sites Improved \\
     \midrule
-    Var-CNN (dir) & 36.22 & 74.83\% & --- & --- \\
-    Micro (CNN--Trans) & 26.55 & 60.82\% & --- & --- \\
-    XGB-BASE128 & 20.45 & 39.89\% & --- & --- \\
+    Var-CNN (dir) & 36.22 & 74.83\% & --- & --- & --- & --- \\
+    Micro (CNN--Trans) & 26.55 & 60.82\% & --- & --- & --- & --- \\
+    XGB-BASE128 & 20.45 & 39.89\% & --- & --- & --- & --- \\
     \midrule
-    \textbf{Micro + XGB (50/50)} & \textbf{8.04} & \textbf{35.54\%} & \textbf{1,868 / 623 (3.00:1)} & \textbf{44 / 65} \\
-    Var-CNN + XGB (50/50) & --- & --- & 1,418 / 695 (2.04:1) & 40 / 65 \\
+    \textbf{Micro + XGB (50/50)} & \textbf{8.04} & \textbf{35.54\%} & \textbf{83.21\%} & \textbf{0.220} & \textbf{1,868 / 623 (3.00:1)} & \textbf{44 / 65} \\
+    Var-CNN + XGB (50/50) & --- & --- & 82.69\% & 0.250 & 1,418 / 695 (2.04:1) & 40 / 65 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 % ============================================================================
 \section{Threats to Validity, Ethics, and Reproducibility}
 % ============================================================================
 
 \paragraph{Retrospective Scope and Selection Bias.}
-Although \texttt{BASE-128} and \texttt{Geometric 50/50} were selected strictly on 41-day DEV, the benchmark is \textbf{retrospective} and prior exploratory analyses had inspected Dataset~A and Dataset~B; prospective blind validation on independently acquired traffic (with documented Tor Browser versions and synchronized NTP provenance) remains essential to eliminate any post-hoc hypothesis-formulation bias. Furthermore, we did not yet evaluate a standalone ablation of \texttt{Deep + XGB(All-311)} or \texttt{Deep + k-FP} on \texttt{Future-B}; isolating the incremental contribution of the $311 \to 128$ reduction inside the fused hybrid is a direct next step.
+Although \texttt{BASE-128} and \texttt{Geometric 50/50} were selected strictly on 41-day DEV, the benchmark is \textbf{retrospective} and prior exploratory analyses had inspected Dataset~A and Dataset~B; prospective blind validation on independently acquired traffic (with documented Tor Browser versions and synchronized NTP provenance) remains essential to eliminate any post-hoc hypothesis-formulation bias. Moreover, our controlled \texttt{All-313} vs.\ \texttt{BASE-128} ablation (Table~\ref{tab:ablation311}) shows that aggressive feature pruning trades future accuracy ($-2.69$ to $-7.01$~pp) for $2.8\times$ faster training and 59\% fewer descriptors, underscoring that GBDT drift resilience benefits from preserving redundant historical features.
 
 \paragraph{Baseline Budgets, Modality, and External Validity.}
 The seven SOTA baselines are single-seed (\texttt{seed=42}) source-adapted runs under modified computational budgets (Table~\ref{tab:baselines}), and the unresolved collector timestamp-unit provenance relevant to \texttt{WFCAT} precludes causal attribution of its severe drop. External validity is bounded by the 65-site closed-world, undefended, delimited-visit setting; open-world precision--recall, concurrent browsing, and robustness under active WF defenses (WTF-PAD, FRONT, TrafficSliver)---which specifically perturb global volume and burst statistics---require dedicated future study.
@@ -456,7 +491,7 @@ Website fingerprinting carries dual-use implications. This study evaluates websi
 
 We demonstrated that strictly historical-only, multi-objective tabular feature engineering (\texttt{BASE-128} + \texttt{XGBoost}) serves as a lightweight, leak-free, model-agnostic robustness layer for deep Tor WF classifiers under temporal distribution shift. On 91,146 traces across 65 monitored websites, symmetric \texttt{0.50/0.50} geometric fusion yields three verified results: (1)~\texttt{Micro + XGB-BASE128} achieves \textbf{97.10\%} internal and \textbf{49.83\%} future Top-1 accuracy (\textbf{81.04\%} Top-5), outperforming all seven standalone adapted SOTA baselines in \textbf{14/14} contrasts ($p_{\text{Holm-14}} \le 0.0068$); (2)~fusing the exact same frozen \texttt{XGB-BASE128} branch improves \emph{all} eight deep models in \textbf{16/16} model--cohort pairs ($p_{\text{Holm-16}} \le 0.0078$), driven by low error correlation ($Q=0.220$), a 3.00:1 rescue-to-harm ratio, and $>3\times$ ECE reduction (8.04\%); and (3)~tabular complementarity persists even on top of multi-architecture neural ensembles, lifting \texttt{Micro + Var-CNN} from 57.01\% to \textbf{59.06\%} (+2.05~pp, 16/16 days, $p=0.000031$).
 
-From an operational privacy standpoint, 49.83\% closed-world undefended Top-1 accuracy still leaves over half of single visits misclassified after 74 days, confirming that natural temporal drift provides substantial passive protection---yet 81.04\%--88.79\% Top-5 recall demonstrates that multi-view frozen attacks continue to leak significant website identity without test-time adaptation. Future work will address blind prospective validation, \texttt{All-311} vs.\ \texttt{BASE-128} fused ablations, multi-seed SOTA evaluations, and open-world defended Tor traffic.
+From an operational privacy standpoint, 49.83\% closed-world undefended Top-1 accuracy still leaves over half of single visits misclassified after 74 days, confirming that natural temporal drift provides substantial passive protection---yet 81.04\%--88.79\% Top-5 recall demonstrates that multi-view frozen attacks continue to leak significant website identity without test-time adaptation. Future work will address blind prospective validation, multi-seed SOTA evaluations, open-world defended Tor traffic, and combining redundant \texttt{XGB-All313} branches with multi-architecture neural ensembles.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
