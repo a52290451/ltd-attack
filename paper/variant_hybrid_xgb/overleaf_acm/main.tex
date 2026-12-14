@@ -1,4 +1,4 @@
-%% ACM Conference Proceedings Two-Column Template (Overleaf-ready)
+%% ACM Conference Proceedings Two-Column Template (Hardened / Reviewer-Proof Edition)
 %% Switch `nonacm` off when submitting camera-ready with ACM rights metadata.
 \documentclass[sigconf,nonacm]{acmart}
 
@@ -22,11 +22,11 @@
 \email{author@institution.edu}
 
 \begin{abstract}
-Website fingerprinting (WF) threatens the privacy guarantees of anonymous communication networks such as Tor, yet deep neural classifiers trained on packet-level sequences suffer severe accuracy degradation as website content, browser behavior, and network conditions evolve over time. While recent research pursues specialized neural architectures, self-supervised pretraining, or test-time adaptation, the role of leak-free tabular feature engineering as a complementary robustness layer for frozen deep classifiers remains underexplored.
+Website fingerprinting (WF) threatens the privacy of anonymous communication networks such as Tor, yet deep neural classifiers trained on packet-level sequences suffer severe accuracy degradation as website content, browser behavior, and network conditions evolve. While recent research pursues specialized neural backbones, self-supervised pretraining, or test-time adaptation, the role of leak-free tabular feature engineering as a complementary, model-agnostic robustness layer for frozen deep classifiers remains underexplored.
 
-We present a strictly historical-only, multi-objective feature selection methodology that jointly optimizes inter-site discriminability, temporal stability, site-level persistence, and dual-space redundancy reduction, producing a compact 128-feature tabular representation (\texttt{BASE-128}) paired with a frozen gradient-boosted decision tree classifier (\texttt{XGBoost}). Using a retrospective closed-world benchmark of 91,146 Tor traffic traces across 65 monitored websites and 68 capture days, we evaluate probability-level symmetric geometric fusion (\texttt{0.50/0.50}, selected strictly on chronological historical development folds from 45 candidates) without adaptation to either the internal (11-day) or future (16-day, 74-day gap) cohorts.
+We present a strictly historical-only, multi-objective feature selection methodology that jointly optimizes inter-site discriminability ($D$), temporal stability ($T$), site-level persistence ($P$), and dual-space redundancy reduction, yielding a compact 128-feature tabular representation (\texttt{BASE-128}) paired with a frozen \texttt{XGBoost} classifier. On a retrospective 65-site, undefended closed-world benchmark of 91,146 Tor TCP/TLS traces across 68 capture days, we evaluate symmetric geometric probability fusion (\texttt{0.50/0.50}, selected strictly on chronological historical development folds from 45 candidates) without test-time adaptation or auxiliary reference banks.
 
-Our evaluation establishes two main findings. First, fusing our sequential CNN--Transformer classifier with \texttt{XGB-BASE128} achieves top-1 accuracies of \textbf{97.10\%} and \textbf{49.83\%} (\textbf{81.04\%} top-5) on the internal and future cohorts, outperforming all seven source-adapted WF baselines in \textbf{14/14} paired contrasts (exact Holm-14 $p \le 0.0068$), including gains of \textbf{+2.89~pp} over RoFiRe (internal) and \textbf{+5.28~pp} over Var-CNN (future). Second, fusing the exact same frozen \texttt{XGB-BASE128} branch with \emph{every} evaluated deep baseline produces statistically significant gains in \textbf{16/16} model--cohort combinations (exact Holm-16 $p \le 0.0078$), raising future accuracy by \textbf{+3.90~pp to +13.95~pp} across convolutional, residual, self-supervised, and timing-attention architectures without test-time adaptation or auxiliary reference banks.
+Our evaluation establishes three main findings. First, fusing our sequential CNN--Transformer (\texttt{Micro}) with \texttt{XGB-BASE128} achieves \textbf{97.10\%} internal (11-day) and \textbf{49.83\%} future (16-day, 74-day gap; \textbf{81.04\%} top-5) accuracy, outperforming all seven source-adapted standalone baselines in \textbf{14/14} paired contrasts (exact Holm-14 $p \le 0.0068$). Second, fusing the exact same frozen \texttt{XGB-BASE128} branch with \emph{every} evaluated deep model yields statistically significant gains in \textbf{16/16} model--cohort pairs (exact Holm-16 $p \le 0.0078$), raising future accuracy by \textbf{+3.90~pp to +13.95~pp} and improving \textbf{44/65} websites (\texttt{Micro+XGB}) with a \textbf{3.00:1} rescue-to-harm ratio while cutting expected calibration error (ECE) by $>3\times$ (26.55\% $\to$ 8.04\%). Third, neural-only ensemble controls confirm that \texttt{XGB-BASE128} provides orthogonal signal beyond neural diversity: adding \texttt{XGB-BASE128} even on top of the strongest two-model neural ensemble (\texttt{Micro + Var-CNN}, 57.01\%) raises future accuracy to \textbf{59.06\%} (+2.05~pp, 16/16 future days positive, exact $p = 0.000031$) at negligible CPU fusion cost ($0.24~\mu\text{s}$/trace).
 \end{abstract}
 
 \begin{CCSXML}
@@ -47,7 +47,7 @@ Our evaluation establishes two main findings. First, fusing our sequential CNN--
 \ccsdesc[500]{Security and privacy~Security protocols}
 \ccsdesc[500]{Computing methodologies~Machine learning}
 
-\keywords{Website fingerprinting, Tor, temporal distribution shift, feature engineering, hybrid classification, gradient boosting, temporal generalization}
+\keywords{Website fingerprinting, Tor, temporal distribution shift, feature engineering, hybrid classification, gradient boosting, calibration}
 
 \maketitle
 
@@ -55,49 +55,45 @@ Our evaluation establishes two main findings. First, fusing our sequential CNN--
 \section{Introduction}
 % ============================================================================
 
-Website fingerprinting (WF) is a passive traffic analysis technique that infers websites visited by users of anonymity networks such as Tor solely from observable metadata in encrypted packet streams, including packet direction, size, volume, and timing~\cite{hintz2003,herrmann2009,wang2014}. Over the past decade, deep learning architectures---spanning convolutional neural networks~\cite{sirinam2018}, dilated residual networks~\cite{bhat2019}, timing-aware models~\cite{rahman2020,gong2026}, transformers~\cite{zhou2024}, and self-supervised or augmentation-based representation learners~\cite{bahramali2023,shen2025,jeon2026}---have achieved high classification accuracy under temporally bounded evaluation conditions.
+Website fingerprinting (WF) is a passive traffic analysis attack that infers websites visited over anonymity networks such as Tor solely from encrypted packet metadata---directions, sizes, volumes, and inter-arrival timestamps~\cite{hintz2003,herrmann2009,wang2014}. Deep learning architectures spanning convolutional networks~\cite{sirinam2018}, dilated residual networks~\cite{bhat2019}, timing-aware models~\cite{rahman2020,gong2026}, transformers~\cite{zhou2024}, and contrastive or augmentation-based learners~\cite{bahramali2023,shen2025,jeon2026} achieve high accuracy under temporally bounded conditions.
 
-However, sustaining classification performance over time remains a fundamental challenge. Websites continuously modify page structure, third-party assets, and resource-loading patterns, while browser versions and Tor network conditions evolve concurrently. Consequently, models trained on historical traffic experience pronounced degradation on subsequently collected traces~\cite{juarez2014,shusterman2026}. Following Gama et al.~\cite{gama2014}, we use \emph{temporal distribution shift} to describe changes in the joint distribution of traffic observations and labels over time without assuming a single isolated causal mechanism of concept drift.
+However, sustaining WF accuracy over time remains an open challenge: website layouts, third-party assets, browser versions, and Tor network conditions evolve continuously, causing severe degradation on subsequently collected traffic~\cite{juarez2014,shusterman2026}. Following Gama et al.~\cite{gama2014}, we use \emph{temporal distribution shift} to denote changes in $P_t(X,Y)$ over time without attributing degradation to a single isolated causal mechanism.
 
-A central question under temporal distribution shift is whether classical engineered traffic descriptors have become obsolete in the era of deep sequence models, or whether carefully selected tabular descriptors capture complementary structural signals that deep packet-sequence classifiers overlook when traffic evolves. Prior attempts to combine engineered features with deep networks often suffered from high feature redundancy or \emph{future-informed} feature selection---selecting ``invariant'' features by inspecting future distributions directly, which leaks target-period information.
+A fundamental question under temporal shift is whether engineered tabular traffic descriptors are obsolete in the era of deep sequence models, or whether leak-free tabular descriptors capture orthogonal global structure that deep classifiers miss when local packet motifs drift. Prior feature-selection attempts frequently risked \emph{future-informed leakage} (inspecting future distributions to pick ``stable'' features) or failed to isolate whether hybrid gains arise from tabular complementarity versus generic neural ensembling.
 
-In this paper, we investigate whether a strictly \textbf{historical-only, multi-objective tabular feature engineering pipeline} paired with a frozen gradient-boosted tree classifier (\texttt{XGBoost} on \texttt{BASE-128}) can act as a \textbf{general, model-agnostic robustness layer} for deep WF models under temporal distribution shift. Crucially, our framework operates under the standard \textbf{single-trace passive adversary} threat model: at inference time, every model remains permanently frozen, requires no test-time adaptation, and requires no auxiliary reference database of recent visits.
-
-We evaluate this hypothesis on a retrospective closed-world benchmark of \textbf{91,146 Tor traffic traces} across \textbf{65 monitored websites} spanning \textbf{68 capture days}, partitioned chronologically into a 41-day development corpus (57,916 traces), an 11-day internal evaluation cohort (14,687 traces), and a 16-day future evaluation cohort (18,543 traces) separated by a \textbf{74-day temporal gap}. Our main contributions are fourfold:
+We address these gaps on a retrospective, undefended, 65-site closed-world benchmark of \textbf{91,146 Tor traces} spanning \textbf{68 capture days} (41-day DEV, 11-day internal \texttt{09B}, 74-day gap, 16-day \texttt{Future-B}) under the standard \textbf{single-trace passive adversary} threat model (no test-time adaptation, no historical reference bank). Our contributions are:
 
 \begin{enumerate}
-  \item \textbf{Leak-free historical-only feature engineering (\texttt{BASE-128}).} A chronological pipeline scoring 311 candidate descriptors strictly within historical DEV across discriminability ($D$), temporal stability ($T$), and site persistence ($P$) with dual-space redundancy clustering ($311 \to 148 \to 128$).
-  \item \textbf{Leak-free fusion operator selection.} Evaluation of 45 probability-fusion rules strictly on chronological DEV folds, establishing symmetric geometric fusion (\texttt{0.50/0.50}) without touching evaluation cohorts.
-  \item \textbf{State-of-the-art frozen comparative performance.} Frozen \texttt{Micro + XGB-BASE128} achieves \textbf{97.10\%} internal and \textbf{49.83\%} future accuracy (\textbf{81.04\%} top-5), outperforming all seven source-adapted SOTA baselines in \textbf{14/14} paired contrasts (exact Holm-14 $p \le 0.0068$).
-  \item \textbf{Model-agnostic plugin robustness (16/16 gains).} Fusing the exact same frozen \texttt{XGB-BASE128} branch with each of the eight evaluated deep models yields statistically significant accuracy gains in \textbf{16/16} model--cohort pairs (exact Holm-16 $p \le 0.0078$), raising future accuracy by \textbf{+3.90~pp to +13.95~pp}.
+  \item \textbf{Formal historical-only multi-objective feature engineering (\texttt{BASE-128}).} A fully specified 4-stage pipeline ($320 \to 311 \to 148 \to 128$ features across 8 documented traffic families) optimizing worst-period discriminability ($D$), temporal stability ($T$), and site persistence ($P$) strictly on 41-day DEV.
+  \item \textbf{Leak-free fusion selection and calibration verification.} Evaluation of 45 fusion rules (5 operators $\times$ 9 weights) on chronological DEV folds establishes symmetric geometric fusion (\texttt{0.50/0.50}); DEV-fitted temperature scaling ($T_{\text{micro}}=T_{\text{xgb}}=1.10$) confirms exact alignment without post-hoc retuning.
+  \item \textbf{Universal model-agnostic plugin robustness (16/16) and neural-ensemble controls.} Fusing frozen \texttt{XGB-BASE128} boosts \emph{every} evaluated deep model in \textbf{16/16} model--cohort pairs (exact Holm-16 $p \le 0.0078$; +3.90 to +13.95~pp on \texttt{Future-B}), outperforms all 7 standalone SOTA baselines in \textbf{14/14} contrasts (Holm-14 $p \le 0.0068$), and adds \textbf{+2.05~pp} ($p=0.000031$) even on top of the strongest 2-model neural ensemble (\texttt{Micro + Var-CNN}, reaching \textbf{59.06\%} future accuracy).
+  \item \textbf{Quantitative mechanistic validation.} We verify \emph{why} a 23.33\% standalone tabular model rescues deep models: high ranking recall (60.57\% Top-5), structural error orthogonality (83.21\% disagreement, Yule's $Q=0.220$, 3.00:1 rescue-to-harm ratio across 44/65 sites), and $>3\times$ ECE reduction (26.55\% $\to$ 8.04\%).
 \end{enumerate}
 
 % ============================================================================
 \section{Related Work}
 % ============================================================================
 
-\subsection{Classical Feature-Engineered WF}
-Early WF studies established that encrypted traffic leaks website identity via packet direction, length, volume, burst structure, and timing metadata~\cite{hintz2003,herrmann2009}. Classical attacks paired engineered features with distance- or tree-based classifiers, including k-NN~\cite{wang2014}, cumulative descriptors in CUMUL~\cite{panchenko2016}, and random-forest k-fingerprinting~\cite{hayes2016}. Although lightweight and interpretable, standalone tabular models were largely eclipsed in in-distribution accuracy by deep neural networks.
+\subsection{Classical Tabular vs.\ Deep Sequential WF}
+Early WF attacks relied on engineered descriptors paired with distance or tree classifiers, notably k-NN~\cite{wang2014}, cumulative volume profiles in CUMUL~\cite{panchenko2016}, and random-forest k-fingerprinting~\cite{hayes2016}. Deep learning shifted focus to end-to-end sequence models: automated neural extraction~\cite{rimmer2018}, convolutional DF~\cite{sirinam2018}, dilated residual Var-CNN~\cite{bhat2019}, timing-aware Tik-Tok~\cite{rahman2020} and WFCAT~\cite{gong2026}, and intra-visit attention in WF-Transformer~\cite{zhou2024}. Representation-transfer methods include Triplet Fingerprinting~\cite{sirinam2019}, NetCLR~\cite{bahramali2023}, Swallow~\cite{shen2025}, and RoFiRe~\cite{jeon2026}.
 
-\subsection{Deep Sequential and Representation-Learning Attacks}
-Deep learning shifted WF toward end-to-end packet-sequence classification~\cite{rimmer2018}. Deep Fingerprinting (DF) demonstrated strong convolutional accuracy on 5,000-cell directional sequences~\cite{sirinam2018}; Var-CNN introduced dilated residual networks~\cite{bhat2019}; Tik-Tok~\cite{rahman2020} and WFCAT~\cite{gong2026} incorporated packet timing and inter-arrival time (IAT) attention; and WF-Transformer applied self-attention to intra-visit dependencies~\cite{zhou2024}. Recent representation-transfer approaches include Triplet Fingerprinting~\cite{sirinam2019}, NetCLR~\cite{bahramali2023}, Swallow~\cite{shen2025}, and RoFiRe~\cite{jeon2026}.
-
-\subsection{Temporal Distribution Shift and Positioning}
-Realistic browsing conditions and elapsed time substantially degrade WF accuracy~\cite{juarez2014,wang2016,cherubin2022,jansen2024}. Recent works study periodic retraining~\cite{shusterman2026}, adaptive self-training~\cite{yi2026}, and feature resilience in hidden-service fingerprinting~\cite{yuan2026}. Unlike adaptive methods that update parameters on target-period traffic, we evaluate strictly \textbf{frozen} classifiers under a standard single-trace threat model, demonstrating that a leak-free tabular branch (\texttt{XGB-BASE128}) systematically boosts \emph{every} major deep WF family across both near-term and 74-day-shifted cohorts.
+\subsection{Temporal Shift and Positioning}
+Realistic browsing and elapsed time severely reduce WF accuracy~\cite{juarez2014,wang2016,cherubin2022,jansen2024}. Recent studies examine periodic retraining~\cite{shusterman2026}, adaptive self-training~\cite{yi2026}, and hidden-service feature resilience~\cite{yuan2026}. Unlike adaptive methods requiring target-period traffic updates, we evaluate strictly \textbf{frozen} single-trace models and demonstrate that historical-only tabular engineering (\texttt{XGB-BASE128}) is orthogonal not only to individual deep backbones, but also to multi-architecture neural ensembles.
 
 % ============================================================================
 \section{Problem Setting and Threat Model}
 % ============================================================================
 
-We adopt the standard local passive network adversary in Tor WF~\cite{wang2014,sirinam2018,bhat2019}. Observing encrypted traffic between a Tor client and its entry guard without decrypting payloads, the adversary extracts packet directions, sizes, and inter-packet timestamps from each delimited visit trace $x_i$ in a closed-world setting over $K=65$ monitored websites ($\mathcal{Y}=\{1,\dots,65\}$). \textbf{No auxiliary deployment-time reference bank and no test-time adaptation are assumed:} all parameters, scalers, and feature definitions remain permanently frozen during inference.
+We assume the standard local passive network adversary observing encrypted traffic between a Tor client and its entry guard without decrypting payloads or altering packets~\cite{wang2014,sirinam2018,bhat2019}. We operate in an undefended, delimited-visit, closed-world setting over $K=65$ monitored websites ($\mathcal{Y}=\{1,\dots,65\}$). \textbf{No deployment-time reference bank and no test-time adaptation are assumed:} all parameters, scalers, and feature definitions remain permanently frozen.
 
-For each single query trace $x_i$, we extract two complementary views: (1)~a \textbf{sequential view} $x_i^{\text{seq}}$ processed by a frozen deep backbone producing $p_{\text{deep}}(y \mid x_i^{\text{seq}}) \in \Delta^{K-1}$, and (2)~a \textbf{tabular view} $x_i^{\text{tab}} \in \mathbb{R}^{128}$ (\texttt{BASE-128}) processed by frozen \texttt{XGBoost} producing $p_{\text{xgb}}(y \mid x_i^{\text{tab}}) \in \Delta^{K-1}$. A frozen probability-fusion operator $\mathcal{F}_w$ produces the unified prediction (Figure~\ref{fig:arch}):
+\paragraph{TCP/TLS Packet Sizes vs.\ Tor Cells and Modality Scope.}
+Although Tor transmits fixed 512-byte (514-byte link-layer) cells internally, a passive adversary tapping the client--guard link observes \emph{TCP/TLS packets}, whose lengths vary due to TLS record framing, TCP segmentation, and cell coalescing into multi-cell segments. Both our sequential \texttt{Micro} branch and \texttt{XGB-BASE128} exploit this observable TCP/TLS stream (directions, packet sizes, and inter-packet timestamps), whereas several source-adapted baselines (\texttt{DF}, \texttt{NetCLR}, and direction-only \texttt{Var-CNN}) consume directional sequences only. We explicitly distinguish between (i)~standalone comparisons---where modality asymmetry favors multimodal models---and (ii)~the \emph{model-agnostic plugin} and \emph{neural-ensemble} evaluations, where every architecture is tested with and without the exact same frozen \texttt{XGB-BASE128} branch.
+
+For each single trace $x_i$, a frozen deep backbone maps sequential view $x_i^{\text{seq}}$ to $p_{\text{deep}}(y \mid x_i^{\text{seq}}) \in \Delta^{K-1}$, while frozen \texttt{XGB-BASE128} maps $x_i^{\text{tab}} \in \mathbb{R}^{128}$ to $p_{\text{xgb}}(y \mid x_i^{\text{tab}}) \in \Delta^{K-1}$. A frozen operator $\mathcal{F}_w$ combines both distributions (Figure~\ref{fig:arch}):
 \begin{equation}
   \hat{y}_i = \arg\max_{k \in \mathcal{Y}} \mathcal{F}_w\!\left(p_{\text{deep}}(y \mid x_i^{\text{seq}}),\, p_{\text{xgb}}(y \mid x_i^{\text{tab}})\right)_k.
   \label{eq:fusion_general}
 \end{equation}
-
-Let $P_t(X,Y) = P_t(Y \mid X) P_t(X)$ denote the joint distribution of traffic traces and labels in period $t$~\cite{gama2014}. Our goal is to evaluate whether combining frozen deep sequence models with leak-free tabular feature engineering improves chronological generalization across unseen future periods without updating any model parameters.
 
 \begin{figure*}[t]
   \centering
@@ -111,29 +107,61 @@ Let $P_t(X,Y) = P_t(Y \mid X) P_t(X)$ denote the joint distribution of traffic t
 % ============================================================================
 
 \subsection{Historical-Only Feature Engineering (\texttt{BASE-128})}
-To eliminate future-informed leakage completely, feature selection accesses \textbf{exclusively the 41-day historical development corpus (\texttt{DEV})}, partitioned chronologically into \texttt{DEV\_EARLY} (14d), \texttt{DEV\_MIDDLE} (14d), and \texttt{DEV\_LATE} (13d):
+To prevent future-informed leakage, feature selection accesses \textbf{exclusively the 41-day historical DEV corpus} (57,916 traces), partitioned chronologically into three periods $\mathcal{T}=\{\text{EARLY (14d)}, \text{MIDDLE (14d)}, \text{LATE (13d)}\}$:
 \begin{enumerate}
-  \item \textbf{Candidate eligibility (Stage 01A):} From 320 numerical traffic descriptors (volume, size statistics, bursts, cumulative curves, directional $n$-grams, and spectral energy), 9 zero-variance features are removed, leaving \textbf{311 DEV-eligible features}.
-  \item \textbf{Multi-objective longitudinal scoring (Stages 02--04):} Each feature is scored across the three DEV periods on three normalized percentile axes: \textbf{Discriminability ($D$)} (worst-period mean percentile of normalized MI, $\eta^2$, and Kruskal--Wallis $\varepsilon^2$), \textbf{Temporal stability ($T$)} (worst pairwise shift across site-balanced KS distance, robustly scaled Wasserstein distance, and normalized median displacement), and \textbf{Site persistence ($P$)} (worst-period preservation of site-level median fingerprints via Spearman rank correlation, drift-to-separation ratio, and retrieval MRR/Top-5).
-  \item \textbf{Dual-space redundancy clustering (Stages 05--06A):} Features with $|\rho_{\text{sample}}| \ge 0.95$ across all 57,916 DEV traces \emph{and} $|\rho_{\text{longitudinal}}| \ge 0.95$ across 195 site--period profiles are grouped via complete-linkage clustering, reducing 311 features to \textbf{148 non-redundant clusters} ($-52.4\%$). One representative per cluster is frozen by lexicographically maximizing $\min(D, T, P)$.
-  \item \textbf{Parsimonious subset selection (Stage 06B-R1):} Nested subsets evaluated on chronological DEV folds across Logistic Regression (0 warnings), Random Forest, and XGBoost plateau between 128 and 148 features, freezing \textbf{\texttt{BASE-128}} (mean Macro-F1 68.83\%).
+  \item \textbf{Eligibility (Stage 01A):} Removing 9 zero-variance descriptors from 320 candidates leaves 311 DEV-eligible features.
+  \item \textbf{Multi-Objective Scoring (Stages 02--04):} For each feature $f$, normalized percentile ranks $\operatorname{pct}(\cdot)\in[0,1]$ are computed across the 311 candidates on three axes:
+  \begin{align}
+    D(f) &= \min_{t \in \mathcal{T}} \tfrac{1}{3}\bigl(\operatorname{pct}(\mathrm{MI}_t) + \operatorname{pct}(\eta^2_t) + \operatorname{pct}(\varepsilon^2_{\mathrm{KW},t})\bigr), \label{eq:D}\\
+    T(f) &= 1 - \max_{t < t'} \tfrac{1}{3}\bigl(\operatorname{pct}(\mathrm{KS}_{t,t'}) + \operatorname{pct}(W_{1,t,t'}) + \operatorname{pct}(\Delta\mathrm{med}_{t,t'})\bigr), \label{eq:T}\\
+    P(f) &= \min_{t < t'} \tfrac{1}{3}\bigl(\operatorname{pct}(\rho_{\mathrm{site},t,t'}) + \operatorname{pct}(\mathrm{SNR}_{t,t'}) + \operatorname{pct}(\mathrm{MRR}_{t,t'})\bigr), \label{eq:P}
+  \end{align}
+  where $\mathrm{KS}$ and $W_1$ denote site-balanced Kolmogorov--Smirnov and robustly scaled Wasserstein distances, and $P(f)$ measures preservation of site-level median fingerprints across periods.
+  \item \textbf{Dual-Space Redundancy Clustering (Stages 05--06A):} Features with $|\rho_{\text{sample}}(f_a,f_b)| \ge 0.95$ across all 57,916 DEV traces \emph{and} $|\rho_{\text{longitudinal}}(f_a,f_b)| \ge 0.95$ across all 195 site--period medians (same sign) are merged via complete-linkage clustering into \textbf{148 non-redundant clusters} ($-52.4\%$). One representative per cluster is frozen by lexicographically maximizing $\min(D,T,P)$, geometric mean, arithmetic mean, and negative range $-(\max-\min)$.
+  \item \textbf{Parsimonious Sizing (Stage 06B-R1):} Nested chronological DEV subsets evaluated with Logistic Regression (converged at \texttt{max\_iter=3000}, 0 warnings), Random Forest, and XGBoost plateau between 128 and 148 features, freezing \textbf{\texttt{BASE-128}} (mean DEV Macro-F1 68.83\%). Table~\ref{tab:base128_tax} details the exact composition of all 128 features across 8 traffic families.
 \end{enumerate}
 
-\subsection{Frozen Branches and Leak-Free Fusion Selection}
-The tabular branch is a multi-class \texttt{XGBoost} classifier trained on \texttt{BASE-128} over the 57,916-trace DEV corpus. Our primary sequential branch (\texttt{Micro}) is a CNN--Transformer over 3,000 packet direction and size positions (30 epochs, seed 42). To test model-agnostic generality, we also evaluate seven source-adapted SOTA deep WF models trained on the exact same 65-class DEV corpus.
+\begin{table}[t]
+  \centering
+  \caption{Exact taxonomy of the frozen \texttt{BASE-128} feature set (selected strictly on 41-day historical DEV).}
+  \label{tab:base128_tax}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Feature Family & Count & Representative Descriptors \\
+    \midrule
+    Burst structure \& durations & 28 & \texttt{burst\_histogram\_*}, \texttt{burst\_durations\_p90/cv} \\
+    Directional $n$-grams (2/3/4) & 21 & \texttt{ngrams\_4\_sparsity}, \texttt{ngrams\_3\_entropy} \\
+    Cumulative curves (CUMUL) & 17 & \texttt{cumul\_interp\_out\_diffs\_p90}, \texttt{slope\_norm} \\
+    Traffic Aggregation (TAM 2--5s) & 17 & \texttt{tam\_5s\_out\_mean/max}, \texttt{tam\_3s\_in\_min} \\
+    Global volume \& concentration & 14 & \texttt{global\_packet\_count\_*}, \texttt{DoA}, \texttt{ratio\_out\_in} \\
+    Inter-arrival time \& timing & 13 & \texttt{iat\_mean\_in/out}, \texttt{time\_to\_first\_response} \\
+    Packet-size distributions & 10 & \texttt{sizes\_hist\_1001\_1500}, \texttt{sizes\_p75/p90/skew} \\
+    Packet-rate windows (PPS 1--10s) & 8 & \texttt{pps\_w10\_mean/std/max}, \texttt{pps\_w1\_burst\_count} \\
+    \midrule
+    \textbf{Total frozen features} & \textbf{128} & \texttt{configs/features/MACRO-V2-BASE-128.txt} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-To select $\mathcal{F}_w$ without leakage, we benchmark \textbf{45 probability-fusion rules} strictly on DEV Fold~A (\texttt{EARLY} $\to$ \texttt{MIDDLE}, $n=20{,}160$) and validate transfer on DEV Fold~B (\texttt{EARLY+MIDDLE} $\to$ \texttt{LATE}, $n=18{,}658$), crossing five operators (Geometric, Arithmetic, Power-Sqrt, Harmonic, and RRF) with nine weights $w \in \{0.30, 0.35, \dots, 0.70\}$. The Fold~A winner is \textbf{symmetric geometric fusion (\texttt{0.50/0.50})}:
+\subsection{Frozen Model Specifications and Fusion Selection}
+\paragraph{Tabular Branch (\texttt{XGB-BASE128}).} Multi-class \texttt{XGBoost} trained on all 57,916 DEV traces with \texttt{n\_estimators=120}, \texttt{max\_depth=5}, \texttt{learning\_rate=0.10}, \texttt{min\_child\_weight=1}, \texttt{subsample=0.80}, \texttt{colsample\_bytree=0.80}, \texttt{reg\_lambda=1.0}, and \texttt{random\_state=42}.
+
+\paragraph{Sequential Branch (\texttt{Micro}).} Multimodal CNN--Transformer over 3,000 packet positions: \texttt{Embedding(3,256)} for direction, \texttt{Linear(1,256)} for fold-scaled packet size, \texttt{Linear(512,256)} projection, \texttt{Conv1d(kernel=7, stride=2)}, 4 Transformer layers (8 heads, $d_{\text{model}}=256$), mean+max pooling, and 65-class MLP head; trained for 30 epochs (\texttt{seed=42}, \texttt{lr=2e-4}, \texttt{weight\_decay=0.01}, \texttt{label\_smoothing=0.1}).
+
+\paragraph{Leak-Free Fusion Rule.} Across 45 fusion candidates (5 operators $\times$ 9 weights $w \in \{0.30,\dots,0.70\}$) evaluated on DEV Fold~A ($n=20{,}160$) and validated on Fold~B ($n=18{,}658$), symmetric geometric fusion (\texttt{0.50/0.50}) wins on Fold~A Macro-F1:
 \begin{equation}
   p_{\text{hyb}}(y=k \mid x_i) = \frac{\exp\!\left(0.50\log \tilde{p}_{\text{deep},k} + 0.50\log \tilde{p}_{\text{xgb},k}\right)}{\sum_{j=1}^{K} \exp\!\left(0.50\log \tilde{p}_{\text{deep},j} + 0.50\log \tilde{p}_{\text{xgb},j}\right)},
   \label{eq:geo_fusion}
 \end{equation}
-with $\tilde{p} = \max(p, 10^{-12})$. This single frozen rule is applied identically across \texttt{Micro} and all seven SOTA baselines with zero per-model tuning.
+with $\tilde{p}=\max(p,10^{-12})$. Fitting post-hoc temperature scaling strictly on DEV Fold~A by NLL yields identical temperatures ($T_{\text{micro}}=1.10$, $T_{\text{xgb}}=1.10$), leaving \texttt{0.50/0.50} predictions unchanged on both evaluation cohorts.
 
 % ============================================================================
 \section{Datasets and Chronological Protocol}
 % ============================================================================
 
-Our retrospective closed-world benchmark comprises \textbf{91,146 Tor traces} across \textbf{65 websites} and \textbf{68 capture days} (Table~\ref{tab:dataset} and Figure~\ref{fig:dataset}). All models are developed exclusively on the 41-day DEV corpus (57,916 traces), refitted once on all DEV traces, and evaluated completely frozen on both Internal Evaluation (\texttt{09B}, 14,687 traces, 11 days) and Future Evaluation (\texttt{Future-B}, 18,543 traces, 16 days, separated by a 74-day gap). Every sequential and tabular probability matrix is aligned 1-to-1 by immutable capture identifier (\texttt{pcap\_uid}) and canonical 65-class label order.
+Our retrospective corpus contains \textbf{91,146 Tor traces} across \textbf{65 monitored websites} and \textbf{68 capture days} (Table~\ref{tab:dataset} and Figure~\ref{fig:dataset}). All models are developed strictly on 41-day DEV (57,916 traces), refitted once on all DEV traces, and evaluated frozen on \texttt{09B} (14,687 traces, 11 days) and \texttt{Future-B} (18,543 traces, 16 days, 74-day gap). Every probability matrix is aligned 1-to-1 by immutable \texttt{pcap\_uid} and canonical 65-class ordering (\texttt{aligned=True} verified for 100\% of models).
 
 \begin{table*}[t]
   \centering
@@ -167,7 +195,7 @@ Our retrospective closed-world benchmark comprises \textbf{91,146 Tor traces} ac
 \section{Experimental Setup and Statistical Protocol}
 % ============================================================================
 
-We compare against seven source-adapted WF baselines trained for one realization (seed 42) under the shared 65-class chronological DEV protocol (Table~\ref{tab:baselines}). We report Top-1 Accuracy, Macro-F1, Top-5 Accuracy, and MRR $\times 100$. Because traces captured on the same day share network and content conditions, all paired contrasts account for capture-day clustering via: (1)~pointwise 95\% percentile CIs from \textbf{2,500 paired capture-day bootstrap resamples}; (2)~two-sided \textbf{exact date-block sign-flip tests} enumerating all $2^{11}=2{,}048$ (\texttt{09B}) and $2^{16}=65{,}536$ (\texttt{Future-B}) sign assignments; and (3)~Holm--Bonferroni multiplicity adjustment applied separately to the \textbf{Holm-14} family (\texttt{Micro+XGB} vs.\ 7 standalone SOTA) and the \textbf{Holm-16} family (\texttt{Deep+XGB} vs.\ \texttt{Deep} across 8 models $\times$ 2 cohorts).
+We compare against seven identifiable source-adapted baselines trained for one realization (\texttt{seed=42}) under the shared 65-class chronological DEV protocol (Table~\ref{tab:baselines}). Because traces captured on the same day share network and website conditions, all paired contrasts account for capture-day clustering via: (1)~pointwise 95\% percentile CIs from \textbf{2,500 paired capture-day bootstrap resamples}; (2)~two-sided \textbf{exact date-block sign-flip tests} enumerating all $2^{11}=2{,}048$ (\texttt{09B}) and $2^{16}=65{,}536$ (\texttt{Future-B}) sign assignments; and (3)~separate Holm--Bonferroni corrections for the \textbf{Holm-14} family (\texttt{Micro+XGB} vs.\ 7 standalone SOTA) and the \textbf{Holm-16} family (\texttt{Deep+XGB} vs.\ \texttt{Deep} across 8 models $\times$ 2 cohorts). Because adjacent days may exhibit serial autocorrelation ($n_{\text{eff}} < 16$), exact $p$-values are interpreted conditional on day-block exchangeability alongside raw day-level win counts (e.g., 16/16 future days).
 
 \begin{table*}[t]
   \centering
@@ -176,7 +204,7 @@ We compare against seven source-adapted WF baselines trained for one realization
   \small
   \begin{tabular}{@{}llll@{}}
     \toprule
-    Baseline & Reference & Input Representation & Key Adaptation / Scope Note \\
+    Baseline & Reference & Input Representation & Key Adaptation / Budget Deviation \\
     \midrule
     DF & Sirinam et al.~\cite{sirinam2018} & 5,000 directional cells & Author Keras DFNet adapted to 65 classes \\
     Var-CNN (dir) & Bhat et al.~\cite{bhat2019} & 5,000 directional cells & Direction-only ResNet18 branch (no timing/metadata) \\
@@ -194,19 +222,19 @@ We compare against seven source-adapted WF baselines trained for one realization
 \label{sec:results}
 % ============================================================================
 
-\subsection{Leak-Free Fusion Selection on Historical DEV}
-Across all 45 fusion candidates evaluated strictly on DEV Fold~A ($n=20{,}160$), Geometric probability fusion consistently outperformed Arithmetic, Power-Sqrt, Harmonic, and RRF (Table~\ref{tab:dev_plugin}a). Symmetric \textbf{Geometric \texttt{0.50/0.50}} achieved the highest Fold~A Macro-F1 (\textbf{87.73\%}, Accuracy \textbf{88.23\%}) and transferred strongly to Fold~B (\textbf{91.01\%} F1, \textbf{91.44\%} Acc, \textbf{99.00\%} Top-5), and was frozen as the universal rule for all subsequent evaluations.
+\subsection{Leak-Free Fusion Selection Across All Five Operators}
+Table~\ref{tab:dev_plugin}a reports the best DEV Fold~A configuration for \emph{each} of the five evaluated fusion operators (from 45 total variants). \textbf{Symmetric Geometric (\texttt{0.50/0.50})} leads Fold~A Macro-F1 (\textbf{87.73\%}, Acc \textbf{88.23\%}), outperforming Harmonic (86.89\%), Power-Sqrt (86.36\%), RRF (84.84\%), and Arithmetic (84.81\%) by +0.84 to +2.92~pp, and transfers strongly to Fold~B (91.01\% F1, 91.44\% Acc, 99.00\% Top-5).
 
-\subsection{Main Benchmark Performance and Paired Inference vs.\ Seven SOTA}
-Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}--\ref{fig:paired_14} summarize frozen performance across both cohorts:
+\subsection{Main Benchmark Performance and Paired Inference (14/14)}
+Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}--\ref{fig:paired_14} summarize frozen performance across all ten single/hybrid configurations:
 \begin{itemize}
-  \item \textbf{Internal (\texttt{09B}, 11d):} \texttt{Micro + XGB (50/50)} reaches \textbf{97.10\%} Top-1 (\textbf{97.02\%} F1, \textbf{99.69\%} Top-5, \textbf{98.31} MRR), outperforming standalone \texttt{Micro} (95.00\%) by \textbf{+2.10~pp} and the strongest SOTA baseline (\texttt{RoFiRe}, 94.21\%) by \textbf{+2.89~pp} (95\% CI $[+2.55, +3.19]$). All \textbf{7/7} internal contrasts attain the minimum exact $p = 2/2048 = 0.000977$ ($p_{\text{Holm-14}} = 0.006836$).
-  \item \textbf{Future (\texttt{Future-B}, 16d, 74d gap):} Temporal shift severely degrades all standalone models: \texttt{Var-CNN (dir)} leads standalone SOTA at 44.55\% Top-1 (80.98\% Top-5), followed by \texttt{Micro} (43.12\%), \texttt{RoFiRe} (40.57\%), \texttt{DF} (39.23\%), \texttt{NetCLR} (28.65\%), \texttt{Swallow v2} (26.62\%), \texttt{XGB-BASE128} (23.33\%, 60.57\% Top-5), \texttt{Tik-Tok} (17.68\%), and \texttt{WFCAT} (3.72\%). Yet \texttt{Micro + XGB (50/50)} achieves \textbf{49.83\%} Top-1 (\textbf{49.16\%} F1, \textbf{81.04\%} Top-5, \textbf{63.60} MRR, \textbf{51.32\%} Top-1 retention), outperforming \texttt{Micro} by \textbf{+6.71~pp} and \texttt{Var-CNN} by \textbf{+5.28~pp} ($[+4.05, +6.40]$, exact $p = 0.000061$, $p_{\text{Holm-14}} = 0.000488$), and beating the remaining six SOTA baselines by \textbf{+9.26 to +46.11~pp} ($p_{\text{Holm-14}} = 0.000427$). Across both cohorts, \textbf{14/14} paired contrasts are strictly positive and statistically significant.
+  \item \textbf{Internal (\texttt{09B}, 11d):} \texttt{Micro + XGB (50/50)} reaches \textbf{97.10\%} Top-1 (\textbf{97.02\%} F1, \textbf{99.69\%} Top-5, \textbf{98.31} MRR), beating standalone \texttt{Micro} (95.00\%) by +2.10~pp and strongest SOTA \texttt{RoFiRe} (94.21\%) by \textbf{+2.89~pp} ($[+2.55, +3.19]$). All \textbf{7/7} internal contrasts achieve exact $p=0.000977$ ($p_{\text{Holm-14}}=0.006836$).
+  \item \textbf{Future (\texttt{Future-B}, 16d, 74d gap):} Standalone \texttt{XGB-BASE128} attains \textbf{23.33\%} Top-1 (\textbf{19.47\%} F1, \textbf{60.57\%} Top-5, \textbf{40.35} MRR). Fusing \texttt{Micro + XGB (50/50)} reaches \textbf{49.83\%} Top-1 (\textbf{49.16\%} F1, \textbf{81.04\%} Top-5, \textbf{63.60} MRR, \textbf{51.32\%} retention), beating \texttt{Micro} by \textbf{+6.71~pp} and \texttt{Var-CNN} by \textbf{+5.28~pp} ($[+4.05, +6.40]$, exact $p=0.000061$, $p_{\text{Holm-14}}=0.000488$), and the remaining six SOTA baselines by \textbf{+9.26 to +46.11~pp} ($p_{\text{Holm-14}}=0.000427$). Across both cohorts, \textbf{14/14} contrasts are significant.
 \end{itemize}
 
 \begin{table*}[t]
   \centering
-  \caption{Performance of \texttt{Micro + XGB (50/50)}, standalone branches, and seven source-adapted baselines on frozen Internal (\texttt{09B}) and Future (\texttt{Future-B}) cohorts.}
+  \caption{Complete frozen performance of \texttt{Micro + XGB (50/50)}, standalone branches (including full \texttt{XGB-BASE128} metrics), and seven source-adapted SOTA baselines on Internal (\texttt{09B}) and Future (\texttt{Future-B}) cohorts.}
   \label{tab:main_perf}
   \small
   \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -222,17 +250,16 @@ Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}-
     DF & 93.65 & 93.62 & 99.09 & 96.07 & 39.23 & 38.01 & 74.85 & 54.85 \\
     NetCLR & 93.03 & 92.97 & 99.16 & 95.72 & 28.65 & 26.62 & 65.73 & 45.43 \\
     Swallow (BNtrain v2) & 92.61 & 92.46 & 98.48 & 95.18 & 26.62 & 26.14 & 57.34 & 41.08 \\
+    XGB-BASE128 (Tabular) & 82.48 & 82.36 & 98.02 & 89.26 & 23.33 & 19.47 & 60.57 & 40.35 \\
     Tik-Tok & 93.99 & 93.95 & 99.17 & 96.27 & 17.68 & 16.07 & 50.71 & 33.18 \\
     WFCAT (IAT) & 94.08 & 93.58 & 98.75 & 96.15 & 3.72 & 2.82 & 14.21 & 10.96 \\
-    \midrule
-    XGB-BASE128 (Tabular) & 82.48 & --- & --- & --- & 23.33 & --- & 60.57 & --- \\
     \bottomrule
   \end{tabular}
 \end{table*}
 
 \begin{table*}[t]
   \centering
-  \caption{Descriptive temporal performance change (\texttt{Future-B} minus \texttt{09B}) and Top-1 retention on the frozen future cohort.}
+  \caption{Descriptive temporal change (\texttt{Future-B} minus \texttt{09B}) and Top-1 retention on the frozen future cohort.}
   \label{tab:retention}
   \small
   \begin{tabular}{@{}lrrrrr@{}}
@@ -246,6 +273,7 @@ Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}-
     DF & $-$54.42 & 41.89\% & $-$55.62 & $-$24.24 & $-$41.22 \\
     NetCLR & $-$64.38 & 30.80\% & $-$66.35 & $-$33.42 & $-$50.29 \\
     Swallow (BNtrain v2) & $-$65.99 & 28.74\% & $-$66.32 & $-$41.14 & $-$54.10 \\
+    XGB-BASE128 (Tabular) & $-$59.15 & 28.29\% & $-$62.89 & $-$37.45 & $-$48.91 \\
     Tik-Tok & $-$76.31 & 18.81\% & $-$77.89 & $-$48.45 & $-$63.09 \\
     WFCAT (IAT) & $-$90.36 & 3.96\% & $-$90.76 & $-$84.54 & $-$85.20 \\
     \bottomrule
@@ -297,28 +325,30 @@ Tables~\ref{tab:main_perf}--\ref{tab:paired_14} and Figures~\ref{fig:main_perf}-
   \label{fig:paired_14}
 \end{figure*}
 
-\subsection{Model-Agnostic Plugin Robustness Across All Eight Deep Models (16/16)}
-Applying the exact same frozen \texttt{XGB-BASE128} branch and \texttt{0.50/0.50} geometric rule to every evaluated deep model produces \textbf{16/16 strictly positive, statistically significant gains} (Table~\ref{tab:dev_plugin}b and Figure~\ref{fig:plugin_16}):
-\begin{itemize}
-  \item \textbf{Internal (\texttt{09B}):} Gains span \textbf{+1.41~pp} (\texttt{Tik-Tok}) to \textbf{+3.42~pp} (\texttt{WFCAT}: 94.08\% $\to$ 97.51\%), with all 8/8 contrasts attaining exact $p = 0.000977$ ($p_{\text{Holm-16}} = 0.007812 < 0.01$).
-  \item \textbf{Future (\texttt{Future-B}):} Gains amplify under 74-day shift, ranging from \textbf{+3.90~pp} (\texttt{Var-CNN}: 44.55\% $\to$ 48.45\%, Top-5 83.86\%) and \textbf{+4.62~pp} (\texttt{RoFiRe}: 40.57\% $\to$ 45.18\%) up to \textbf{+6.71~pp} (\texttt{Micro}: 43.12\% $\to$ 49.83\%), \textbf{+12.73~pp} (\texttt{Swallow v2}: 26.62\% $\to$ 39.35\%), and \textbf{+13.95~pp} (\texttt{WFCAT}: 3.72\% $\to$ 17.67\%). Remarkably, all \textbf{8/8} architectures improved on \textbf{every single one of the 16 future capture days} (exact $p = 2/65536 = 0.000031$, $p_{\text{Holm-16}} = 0.000488 < 0.001$).
-\end{itemize}
+\subsection{Plugin Robustness (16/16), Neural-Ensemble Controls, and Head-to-Head Analysis}
+Applying the exact same frozen \texttt{XGB-BASE128} branch (\texttt{0.50/0.50}) to all eight deep models yields \textbf{16/16 statistically significant gains} (Table~\ref{tab:dev_plugin}b and Figure~\ref{fig:plugin_16}): +1.41 to +3.42~pp on \texttt{09B} ($p_{\text{Holm-16}}=0.007812$) and \textbf{+3.90 to +13.95~pp} on \texttt{Future-B}, winning \textbf{16/16 capture days} for all eight architectures ($p_{\text{Holm-16}}=0.000488$).
+
+\paragraph{Head-to-Head: \texttt{Micro+XGB} vs.\ \texttt{Var-CNN+XGB}.}
+Pairing \texttt{Var-CNN} with \texttt{XGB-BASE128} raises its future Top-1 to 48.45\% and its Top-5 to \textbf{83.86\%}. In a direct paired test on \texttt{Future-B}, \texttt{Micro+XGB} retains a significant Top-1 lead of \textbf{+1.38~pp} ($[+0.22, +2.39]$, exact $p=0.0395$; +2.70~pp on \texttt{09B}, $p=0.000977$), whereas \texttt{Var-CNN+XGB} leads future Top-5 by \textbf{+2.82~pp} ($[-3.78, -2.03]$, $p=0.000031$), highlighting complementary ranking strengths between convolutional and transformer backbones.
+
+\paragraph{Neural-Only Ensemble Controls (Does Tabular Signal Persist Beyond Neural Diversity?).}
+To verify that gains are not merely a generic two-model ensembling artifact, Table~\ref{tab:neural_ctrl} compares \texttt{Micro+XGB} against two-model neural ensembles (\texttt{50/50} geometric) and evaluates a 3-way ensemble adding \texttt{XGB-BASE128}. First, \texttt{Micro+XGB} outperforms the direction-only two-model SOTA ensemble \texttt{Var-CNN + RoFiRe} on both \texttt{09B} (+3.02~pp, $p=0.000977$) and \texttt{Future-B} (+1.40~pp, $[+0.34, +2.38]$, $p=0.0286$). Second, cross-modality two-deep ensembles combining \texttt{Micro} (dir+size) with a direction-only CNN (\texttt{Micro + Var-CNN}) reach 57.01\% on \texttt{Future-B}. Crucially, \textbf{adding \texttt{XGB-BASE128} on top of \texttt{Micro + Var-CNN}} pushes future accuracy to \textbf{59.06\%} (\textbf{88.79\%} Top-5, \textbf{71.88} MRR)---a gain of \textbf{+2.05~pp} ($[+1.64, +2.47]$, \textbf{16/16 future days positive}, exact $p=0.000031$; +0.88~pp on \texttt{09B}, 11/11 days, $p=0.000977$). This proves that \texttt{XGB-BASE128} contributes orthogonal structural information that even multi-architecture neural ensembles do not capture.
 
 \begin{table*}[t]
   \centering
-  \caption{(a)~Leak-free DEV Fold~A fusion selection (top 5 of 45 candidates) and Fold~B transfer. (b)~Model-agnostic plugin robustness across all 8 deep models $\times$ 2 cohorts (16/16 exact Holm-16 significant).}
+  \caption{(a)~Best DEV Fold~A configuration for each of the 5 fusion operators (from 45 candidates) and Fold~B transfer. (b)~Model-agnostic plugin robustness across all 8 deep models $\times$ 2 cohorts (16/16 exact Holm-16 significant).}
   \label{tab:dev_plugin}
   \small
-  \textbf{(a) DEV Fusion Operator Selection ($n_{\text{Fold A}}=20{,}160$, $n_{\text{Fold B}}=18{,}658$)}\\[3pt]
+  \textbf{(a) Best DEV Fold~A Configuration per Operator ($n_{\text{Fold A}}=20{,}160$, $n_{\text{Fold B}}=18{,}658$)}\\[3pt]
   \begin{tabular}{@{}lrrrrr@{}}
     \toprule
-    Operator & Weights ($w_{\text{deep}}/w_{\text{xgb}}$) & Fold A F1 & Fold A Acc & Fold B F1 & Fold B Acc \\
+    Operator (Best Fold A) & Weights ($w_{\text{deep}}/w_{\text{xgb}}$) & Fold A F1 & Fold A Acc & Fold B F1 & Fold B Acc \\
     \midrule
     \textbf{Geometric (Selected)} & \textbf{0.50 / 0.50} & \textbf{87.73} & \textbf{88.23} & 91.01 & 91.44 \\
-    Geometric & 0.45 / 0.55 & 87.71 & 88.23 & \textbf{91.14} & \textbf{91.55} \\
-    Geometric & 0.40 / 0.60 & 87.33 & 87.90 & 90.95 & 91.38 \\
-    Geometric & 0.55 / 0.45 & 87.32 & 87.84 & 90.65 & 91.08 \\
-    Harmonic & 0.40 / 0.60 & 86.89 & 87.52 & 91.07 & 91.40 \\
+    Harmonic & 0.40 / 0.60 & 86.89 & 87.52 & \textbf{91.07} & 91.40 \\
+    Power-Sqrt & 0.50 / 0.50 & 86.36 & 86.79 & 89.78 & 90.34 \\
+    RRF ($k=10$) & 0.55 / 0.45 & 84.84 & 85.67 & 89.14 & 89.44 \\
+    Arithmetic & 0.50 / 0.50 & 84.81 & 85.24 & 88.91 & 89.52 \\
     \bottomrule
   \end{tabular}
   \par\medskip
@@ -357,27 +387,76 @@ Applying the exact same frozen \texttt{XGB-BASE128} branch and \texttt{0.50/0.50
   \label{fig:plugin_16}
 \end{figure*}
 
-\subsection{Mechanistic Insights and Practical Deployment}
-Why does \texttt{XGB-BASE128}---scoring only 23.33\% standalone Top-1 on \texttt{Future-B}---consistently boost every deep model by +3.90 to +13.95~pp? Three mechanisms explain this behavior:
+\begin{table}[t]
+  \centering
+  \caption{Neural-only 2-model ensemble controls vs.\ tabular fusion on \texttt{09B} and \texttt{Future-B} (all symmetric geometric).}
+  \label{tab:neural_ctrl}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Ensemble Configuration & 09B Acc & Fut Acc & Fut T5 & Fut MRR \\
+    \midrule
+    Var-CNN + RoFiRe (2-Deep) & 94.08 & 48.43 & 83.08 & 63.36 \\
+    \textbf{Micro + XGB (1-Deep + Tab)} & \textbf{97.10} & \textbf{49.83} & 81.04 & 63.60 \\
+    Micro + DF (2-Deep) & 97.17 & 51.99 & 83.25 & 65.76 \\
+    Micro + RoFiRe (2-Deep) & 96.94 & 53.81 & 84.37 & 67.24 \\
+    Micro + Var-CNN (2-Deep) & 96.31 & 57.01 & 87.20 & 70.05 \\
+    \midrule
+    \textbf{Micro + Var-CNN + XGB (3-Way)} & \textbf{97.19} & \textbf{59.06} & \textbf{88.79} & \textbf{71.88} \\
+    \multicolumn{5}{@{}l}{\emph{Gain of +XGB over Micro+Var-CNN: +2.05~pp ([+1.64,+2.47], 16/16d, $p$=0.000031)}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Quantitative Mechanistic Validation and Cost}
+To ground our mechanistic interpretation in direct measurements rather than speculation, Table~\ref{tab:mech} quantifies error orthogonality, discordant rescue/harm, per-site breadth, and calibration (15-bin ECE) on \texttt{Future-B} ($n=18{,}543$):
 \begin{enumerate}
-  \item \textbf{High ranking recall under shift:} Despite Top-1 drift, \texttt{XGB-BASE128} retains \textbf{60.57\% Top-5 accuracy} on \texttt{Future-B}, concentrating probability mass on the true class even when the single argmax shifts.
-  \item \textbf{Structural error orthogonality:} Deep sequence models rely on local packet motifs and timing patterns vulnerable to browser and asset-order changes, whereas \texttt{BASE-128} captures global non-redundant descriptors selected for balanced $\min(D, T, P)$.
-  \item \textbf{Log-probability soft-AND calibration:} Because deep WF softmax outputs remain sharp even on shifted errors, arithmetic averaging lets overconfident neural errors dominate. Geometric fusion operates in log-probability space, requiring joint support from both views while adding negligible CPU latency ($<1$~ms) and zero external state.
+  \item \textbf{Verified structural error orthogonality:} \texttt{Micro} and \texttt{XGB-BASE128} disagree on \textbf{83.21\%} of future predictions with low error correlation (Yule's $Q=0.220$; \texttt{Var-CNN} vs.\ \texttt{XGB}: 82.69\%, $Q=0.250$). Fusing \texttt{Micro+XGB} rescues \textbf{1,868} errors while harming only \textbf{623} traces (\textbf{+1,245 net}, \textbf{3.00:1} ratio), improving \textbf{44/65} websites (\texttt{Var-CNN+XGB}: 1,418 vs.\ 695, 2.04:1, 40/65 sites).
+  \item \textbf{Verified overconfidence suppression ($>3\times$ ECE drop):} Under 74-day shift, standalone deep networks are severely overconfident on errors: \texttt{Var-CNN} exhibits \textbf{36.22\% ECE} (mean confidence on wrong predictions \textbf{74.83\%}) and \texttt{Micro} exhibits \textbf{26.55\% ECE} (60.82\% error confidence). Geometric fusion with \texttt{XGB-BASE128} (20.45\% ECE, 39.89\% error confidence) slashes ECE to \textbf{8.04\%} and cuts error confidence to \textbf{35.54\%}, explaining why log-probability soft-AND decisively outperforms arithmetic averaging.
+  \item \textbf{CPU latency:} Probability fusion over all 18,543 future traces takes \textbf{4.43~ms total} ($0.24~\mu\text{s}$/trace on CPU), excluding upstream PCAP-to-\texttt{BASE-128} feature extraction which runs linearly in packet count on CPU with zero GPU or reference-bank memory.
 \end{enumerate}
 
+\begin{table}[t]
+  \centering
+  \caption{Quantitative mechanistic diagnostics on \texttt{Future-B} ($n=18{,}543$, 16 days, 65 sites).}
+  \label{tab:mech}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Model / Pair & ECE (\%) & Conf.\ (Err) & Rescue / Harm & Sites $\uparrow$ \\
+    \midrule
+    Var-CNN (dir) & 36.22 & 74.83\% & --- & --- \\
+    Micro (CNN--Trans) & 26.55 & 60.82\% & --- & --- \\
+    XGB-BASE128 & 20.45 & 39.89\% & --- & --- \\
+    \midrule
+    \textbf{Micro + XGB (50/50)} & \textbf{8.04} & \textbf{35.54\%} & \textbf{1,868 / 623 (3.00:1)} & \textbf{44 / 65} \\
+    Var-CNN + XGB (50/50) & --- & --- & 1,418 / 695 (2.04:1) & 40 / 65 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 % ============================================================================
-\section{Threats to Validity and Ethics}
+\section{Threats to Validity, Ethics, and Reproducibility}
 % ============================================================================
 
-Although feature engineering (\texttt{BASE-128}), model training, and fusion selection (\texttt{0.50/0.50}) were strictly confined to the 41-day historical DEV corpus, the benchmark is \textbf{retrospective}, and temporal decline reflects interacting website, browser, and Tor network changes rather than a single isolated drift cause. Adapted SOTA baselines represent single-seed (seed 42) implementations under modified computational budgets (Table~\ref{tab:baselines}), and the unresolved collector timestamp-unit provenance relevant to \texttt{WFCAT} precludes causal attribution of its severe drop. External validity is bounded by the 65-site closed-world, single-visit setting; open-world detection, concurrent browsing, and defended Tor traffic (e.g., WTF-PAD, FRONT) remain future work.
+\paragraph{Retrospective Scope and Selection Bias.}
+Although \texttt{BASE-128} and \texttt{Geometric 50/50} were selected strictly on 41-day DEV, the benchmark is \textbf{retrospective} and prior exploratory analyses had inspected Dataset~A and Dataset~B; prospective blind validation on independently acquired traffic (with documented Tor Browser versions and synchronized NTP provenance) remains essential to eliminate any post-hoc hypothesis-formulation bias. Furthermore, we did not yet evaluate a standalone ablation of \texttt{Deep + XGB(All-311)} or \texttt{Deep + k-FP} on \texttt{Future-B}; isolating the incremental contribution of the $311 \to 128$ reduction inside the fused hybrid is a direct next step.
 
-Website fingerprinting research carries dual-use privacy implications. This study evaluates class-level predictability in a bounded research benchmark without identifying individual users; all acquisition, retention, and artifact dissemination adhere to institutional authorization and responsible disclosure to inform stronger temporal privacy defenses.
+\paragraph{Baseline Budgets, Modality, and External Validity.}
+The seven SOTA baselines are single-seed (\texttt{seed=42}) source-adapted runs under modified computational budgets (Table~\ref{tab:baselines}), and the unresolved collector timestamp-unit provenance relevant to \texttt{WFCAT} precludes causal attribution of its severe drop. External validity is bounded by the 65-site closed-world, undefended, delimited-visit setting; open-world precision--recall, concurrent browsing, and robustness under active WF defenses (WTF-PAD, FRONT, TrafficSliver)---which specifically perturb global volume and burst statistics---require dedicated future study.
+
+\paragraph{Ethics and Artifact Availability.}
+Website fingerprinting carries dual-use implications. This study evaluates website-class predictability on a bounded research corpus without identifying human users, adhering to institutional authorization and responsible disclosure to guide stronger temporal defenses. All evaluation scripts (\texttt{scripts/variant\_xgb/}), frozen feature lists (\texttt{MACRO-V2-BASE-128.txt}), and verification JSON certificates are versioned for reproducible CPU auditing upon publication.
 
 % ============================================================================
 \section{Conclusion and Future Work}
 % ============================================================================
 
-We demonstrated that strictly historical-only, multi-objective tabular feature engineering (\texttt{BASE-128} + \texttt{XGBoost}) provides a lightweight, leak-free, and model-agnostic robustness layer for deep Tor WF classifiers under temporal distribution shift. Selected exclusively on chronological DEV folds from 45 candidates, symmetric \texttt{0.50/0.50} geometric fusion establishes two decisive findings across 91,146 Tor traces and 65 websites: (1)~frozen \texttt{Micro + XGB-BASE128} achieves \textbf{97.10\%} internal and \textbf{49.83\%} future Top-1 accuracy (\textbf{81.04\%} Top-5), outperforming all seven source-adapted SOTA baselines in \textbf{14/14} paired contrasts (exact Holm-14 $p \le 0.0068$); and (2)~pairing the exact same frozen \texttt{XGB-BASE128} branch with \emph{every} evaluated deep model yields statistically significant gains in \textbf{16/16} model--cohort combinations (exact Holm-16 $p \le 0.0078$), raising future accuracy by \textbf{+3.90~pp to +13.95~pp} without test-time adaptation or auxiliary reference banks. Future work includes blind prospective validation, multi-seed baseline evaluation, open-world and defended Tor traffic, and closing the remaining 31.21~pp Top-5 to Top-1 ranking gap on \texttt{Future-B}.
+We demonstrated that strictly historical-only, multi-objective tabular feature engineering (\texttt{BASE-128} + \texttt{XGBoost}) serves as a lightweight, leak-free, model-agnostic robustness layer for deep Tor WF classifiers under temporal distribution shift. On 91,146 traces across 65 monitored websites, symmetric \texttt{0.50/0.50} geometric fusion yields three verified results: (1)~\texttt{Micro + XGB-BASE128} achieves \textbf{97.10\%} internal and \textbf{49.83\%} future Top-1 accuracy (\textbf{81.04\%} Top-5), outperforming all seven standalone adapted SOTA baselines in \textbf{14/14} contrasts ($p_{\text{Holm-14}} \le 0.0068$); (2)~fusing the exact same frozen \texttt{XGB-BASE128} branch improves \emph{all} eight deep models in \textbf{16/16} model--cohort pairs ($p_{\text{Holm-16}} \le 0.0078$), driven by low error correlation ($Q=0.220$), a 3.00:1 rescue-to-harm ratio, and $>3\times$ ECE reduction (8.04\%); and (3)~tabular complementarity persists even on top of multi-architecture neural ensembles, lifting \texttt{Micro + Var-CNN} from 57.01\% to \textbf{59.06\%} (+2.05~pp, 16/16 days, $p=0.000031$).
+
+From an operational privacy standpoint, 49.83\% closed-world undefended Top-1 accuracy still leaves over half of single visits misclassified after 74 days, confirming that natural temporal drift provides substantial passive protection---yet 81.04\%--88.79\% Top-5 recall demonstrates that multi-view frozen attacks continue to leak significant website identity without test-time adaptation. Future work will address blind prospective validation, \texttt{All-311} vs.\ \texttt{BASE-128} fused ablations, multi-seed SOTA evaluations, and open-world defended Tor traffic.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
