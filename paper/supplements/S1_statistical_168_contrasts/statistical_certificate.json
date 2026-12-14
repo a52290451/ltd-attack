@@ -1,0 +1,59 @@
+{
+  "classification": "LTD_SOTA_FINAL_168_PAIRED_DATE_PVALUES_V1",
+  "status": "PVALUES_COMPUTED_AND_LINKED_TO_FROZEN_168_CIS",
+  "n_metric_tests": 168,
+  "primary_hybrid_accuracy_tests": 14,
+  "permutations_per_test": 2500,
+  "seed": 20261113,
+  "p_resolution": 0.00039984006397441024,
+  "test": "two-sided paired cluster-by-date complete predictor-output swaps; recomputes nonlinear macro-F1",
+  "null_assumptions": "exchangeability of two methods' per-day predictor outcomes conditional on observed date clusters",
+  "multiple_comparisons": {
+    "family_168": "Holm FWER",
+    "primary_family_14": "LTD Hybrid versus 7 SOTA accuracy in both cohorts; Holm FWER",
+    "secondary_metrics": "exploratory unless declared a priori"
+  },
+  "confidence_intervals": "unchanged 95% paired date bootstrap percentile, 2500 draws",
+  "source_sha256": {
+    "final_cert": "5365ebf8170b5b4ee0240ec0493f1e10acead6b5609f6d93422342c2a7a92dc1",
+    "previous_168_ci_csv": "5181e2d2cf4102dd80bb8b52d5145638c86b839f76efa24a2212236d8e41c854",
+    "canonical_S5": "c756270f2b2f8fda4fc2bf39f8622e433fe7536a07fa675efe4966e05f6ab7e6",
+    "09B": {
+      "LTD": "5b13d0c16bf4a2d418eddf2dbd11ffca42b5f45485d731d9b9680f5c5b69d0f3",
+      "SOTA_DF": "22382a906e8d7c17140280f6c2a60010960b6dec3f29ba15ac424b732b7896e9",
+      "SOTA_VarCNN_direction": "74558508ff194eece435936104cc8e85298471437103bb1f38ad39e829ff0cba",
+      "SOTA_TikTok": "e527ec0bea6207a3ddd422a6f67753adcef37760b7044cffe5a4c87b9711e7b4",
+      "SOTA_NetCLR": "a9dc18a2764c2d14658f0be9ce09c244b3ee2f8446e9d8e90afe53e47bbdbd10",
+      "SOTA_RoFiRe": "ad0f5c3d7bafcbeca73423189fcd9a6e1eacc9c39d2517d1d4e5b529599182f6",
+      "SOTA_WFCAT": "fef1192ef71b69b945b1421260bda5f69a6a13a635ab8973ffca18076095385e",
+      "SOTA_Swallow_v2_BNtrain": "1a78a18ad0d8bcdff2200967feaa37413ee796b8f93cc14c67ce2736d16cf6c1"
+    },
+    "10B_DEV_FROZEN": {
+      "LTD": "d0edcd2780454b5cd39ef962ec45375d8822dc26b4b3c0b02cf4c06b0b29c7bb",
+      "SOTA_DF": "c8f97b643064b960f630a098d206e13b5e5d52b7270cc8a97217c48c7b1d0af1",
+      "SOTA_VarCNN_direction": "7b0ec1639f4d7586585e30226d5039e8f758c4e7c88e7f2507ff070d4104b1c8",
+      "SOTA_TikTok": "80089ce8a28bd5dc2a31d4fe431dd8cd754e4953e3c5bce6b45b96b914562e48",
+      "SOTA_NetCLR": "905ab715caf4b390c5d9362bd4b669797f11f29b388cf5695f21a88436befc62",
+      "SOTA_RoFiRe": "9a1d208c7b2ff6f6e41086bc087d87340e8fdfab83df78c194b1491fe5e03ed3",
+      "SOTA_WFCAT": "28042bbd47b510bc3e2b9675800f1921c1502d15429b146f29d0f41fd229e8ba",
+      "SOTA_Swallow_v2_BNtrain": "5ee6296615f6a07f6d4edd504b2695dd2b1a86cea9638bb86130d80aa5d0c952"
+    }
+  },
+  "summary": {
+    "09B": {
+      "hybrid_accuracy_raw_positive_significant": 7,
+      "hybrid_accuracy_primary_holm_significant": 7
+    },
+    "10B_DEV_FROZEN": {
+      "hybrid_accuracy_raw_positive_significant": 7,
+      "hybrid_accuracy_primary_holm_significant": 7
+    }
+  },
+  "limitations": [
+    "Date sign randomization assumes exchangeability by day; dates are not randomized model assignments.",
+    "Monte Carlo p-values are limited to resolution 1/(B+1). Do not report p=0.",
+    "Only 11 dates 09B and 16 dates Future-B, so effective cluster count is small.",
+    "Adjusted p-values protect specified hypothesis families, not method equivalence.",
+    "All results condition on retrospective 65-class cohort and source-adapted SOTA methods."
+  ]
+}
