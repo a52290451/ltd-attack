@@ -1,0 +1,41 @@
+{
+  "classification": "LTD_FINAL_SEVEN_ADAPTED_SOTA_ARTICLE_V1",
+  "status": "FINAL_RETROSPECTIVE_ADAPTED_METHODS_COMPARISON_PASS",
+  "models_per_cohort": 10,
+  "adapted_baselines_per_cohort": 7,
+  "paired_metric_ci_count": 168,
+  "cohorts": {
+    "09B": {
+      "n": 14687,
+      "days": 11,
+      "LTD_hybrid_accuracy": 0.9743991284809695,
+      "best_adapted_SOTA": "SOTA_RoFiRe",
+      "best_adapted_SOTA_accuracy": 0.9420576019609178,
+      "hybrid_highest_accuracy": true
+    },
+    "10B_DEV_FROZEN": {
+      "n": 18543,
+      "days": 16,
+      "LTD_hybrid_accuracy": 0.4945262363155908,
+      "best_adapted_SOTA": "SOTA_VarCNN_direction",
+      "best_adapted_SOTA_accuracy": 0.44550504233403443,
+      "hybrid_highest_accuracy": true
+    }
+  },
+  "inputs_sha256": {
+    "original": "7785fbd750356dddc6bee742b10d081c61ee9d3589274418df515dcd97df1171",
+    "matrix": "7e18898595ed29d677fba28db34cbeb2b4cc6817deb4edcd1ed796bf2b4df0db",
+    "swallow_release": "0109627c9bb1b929686dfa4da3145932b33e74adb04d781ee8132a2ddde4d133",
+    "swallow_paired": "eb1b6cab7f65bba35ad4bc10dfe144da216d3ad1f1041c65e80eb5bcc1854ab1"
+  },
+  "exclusions": [
+    "Swallow v1 collapsed: exclude from method rankings"
+  ],
+  "limitations": [
+    "Original-author full paper-exact equivalence not certified",
+    "VarCNN direction-only, reduced RoFiRe DyWin, adapted NetCLR and Swallow hyperparameters",
+    "Single seed for model training; 11/16 date clusters",
+    "Retrospective monitored-site population may reflect future cohort availability",
+    "WFCAT acquisition timestamp units not fully certified from collector provenance"
+  ]
+}
