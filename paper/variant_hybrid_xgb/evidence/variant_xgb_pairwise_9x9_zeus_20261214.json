@@ -1,0 +1,234 @@
+{
+  "09B": {
+    "matrix_9x9": {
+      "Micro": {
+        "Micro": 95.0,
+        "VarCNN_dir": 96.31,
+        "RoFiRe_10x": 96.94,
+        "DF": 97.17,
+        "NetCLR": 96.64,
+        "Swallow_v2": 97.17,
+        "TikTok": 96.98,
+        "WFCAT": 97.91,
+        "XGB_BASE128": 97.1
+      },
+      "VarCNN_dir": {
+        "Micro": 96.31,
+        "VarCNN_dir": 91.37,
+        "RoFiRe_10x": 94.08,
+        "DF": 94.1,
+        "NetCLR": 94.23,
+        "Swallow_v2": 96.32,
+        "TikTok": 94.14,
+        "WFCAT": 97.26,
+        "XGB_BASE128": 94.4
+      },
+      "RoFiRe_10x": {
+        "Micro": 96.94,
+        "VarCNN_dir": 94.08,
+        "RoFiRe_10x": 94.21,
+        "DF": 94.44,
+        "NetCLR": 94.07,
+        "Swallow_v2": 96.89,
+        "TikTok": 94.5,
+        "WFCAT": 97.56,
+        "XGB_BASE128": 95.67
+      },
+      "DF": {
+        "Micro": 97.17,
+        "VarCNN_dir": 94.1,
+        "RoFiRe_10x": 94.44,
+        "DF": 93.65,
+        "NetCLR": 94.21,
+        "Swallow_v2": 96.98,
+        "TikTok": 94.48,
+        "WFCAT": 97.92,
+        "XGB_BASE128": 95.41
+      },
+      "NetCLR": {
+        "Micro": 96.64,
+        "VarCNN_dir": 94.23,
+        "RoFiRe_10x": 94.07,
+        "DF": 94.21,
+        "NetCLR": 93.03,
+        "Swallow_v2": 96.87,
+        "TikTok": 94.4,
+        "WFCAT": 97.69,
+        "XGB_BASE128": 94.84
+      },
+      "Swallow_v2": {
+        "Micro": 97.17,
+        "VarCNN_dir": 96.32,
+        "RoFiRe_10x": 96.89,
+        "DF": 96.98,
+        "NetCLR": 96.87,
+        "Swallow_v2": 92.61,
+        "TikTok": 96.87,
+        "WFCAT": 96.66,
+        "XGB_BASE128": 95.88
+      },
+      "TikTok": {
+        "Micro": 96.98,
+        "VarCNN_dir": 94.14,
+        "RoFiRe_10x": 94.5,
+        "DF": 94.48,
+        "NetCLR": 94.4,
+        "Swallow_v2": 96.87,
+        "TikTok": 93.99,
+        "WFCAT": 97.91,
+        "XGB_BASE128": 95.4
+      },
+      "WFCAT": {
+        "Micro": 97.91,
+        "VarCNN_dir": 97.26,
+        "RoFiRe_10x": 97.56,
+        "DF": 97.92,
+        "NetCLR": 97.69,
+        "Swallow_v2": 96.66,
+        "TikTok": 97.91,
+        "WFCAT": 94.08,
+        "XGB_BASE128": 97.51
+      },
+      "XGB_BASE128": {
+        "Micro": 97.1,
+        "VarCNN_dir": 94.4,
+        "RoFiRe_10x": 95.67,
+        "DF": 95.41,
+        "NetCLR": 94.84,
+        "Swallow_v2": 95.88,
+        "TikTok": 95.4,
+        "WFCAT": 97.51,
+        "XGB_BASE128": 82.48
+      }
+    },
+    "pairs_28_improved_by_xgb": 28,
+    "pairs_28_total": 28,
+    "mean_3way_delta_pp": 0.69,
+    "min_3way_delta_pp": 0.04,
+    "max_3way_delta_pp": 1.19,
+    "best_2deep": [
+      97.92,
+      "DF+WFCAT"
+    ],
+    "best_3way": [
+      98.58,
+      "Micro+WFCAT+XGB"
+    ]
+  },
+  "10B_DEV_FROZEN": {
+    "matrix_9x9": {
+      "Micro": {
+        "Micro": 43.12,
+        "VarCNN_dir": 57.01,
+        "RoFiRe_10x": 53.81,
+        "DF": 51.99,
+        "NetCLR": 40.48,
+        "Swallow_v2": 47.87,
+        "TikTok": 41.07,
+        "WFCAT": 29.87,
+        "XGB_BASE128": 49.83
+      },
+      "VarCNN_dir": {
+        "Micro": 57.01,
+        "VarCNN_dir": 44.55,
+        "RoFiRe_10x": 48.43,
+        "DF": 47.53,
+        "NetCLR": 41.36,
+        "Swallow_v2": 55.23,
+        "TikTok": 42.93,
+        "WFCAT": 40.71,
+        "XGB_BASE128": 48.45
+      },
+      "RoFiRe_10x": {
+        "Micro": 53.81,
+        "VarCNN_dir": 48.43,
+        "RoFiRe_10x": 40.57,
+        "DF": 42.18,
+        "NetCLR": 34.6,
+        "Swallow_v2": 47.34,
+        "TikTok": 34.23,
+        "WFCAT": 27.93,
+        "XGB_BASE128": 45.18
+      },
+      "DF": {
+        "Micro": 51.99,
+        "VarCNN_dir": 47.53,
+        "RoFiRe_10x": 42.18,
+        "DF": 39.23,
+        "NetCLR": 35.22,
+        "Swallow_v2": 51.94,
+        "TikTok": 34.59,
+        "WFCAT": 36.01,
+        "XGB_BASE128": 44.11
+      },
+      "NetCLR": {
+        "Micro": 40.48,
+        "VarCNN_dir": 41.36,
+        "RoFiRe_10x": 34.6,
+        "DF": 35.22,
+        "NetCLR": 28.65,
+        "Swallow_v2": 42.55,
+        "TikTok": 28.34,
+        "WFCAT": 27.99,
+        "XGB_BASE128": 33.71
+      },
+      "Swallow_v2": {
+        "Micro": 47.87,
+        "VarCNN_dir": 55.23,
+        "RoFiRe_10x": 47.34,
+        "DF": 51.94,
+        "NetCLR": 42.55,
+        "Swallow_v2": 26.62,
+        "TikTok": 39.06,
+        "WFCAT": 25.78,
+        "XGB_BASE128": 39.35
+      },
+      "TikTok": {
+        "Micro": 41.07,
+        "VarCNN_dir": 42.93,
+        "RoFiRe_10x": 34.23,
+        "DF": 34.59,
+        "NetCLR": 28.34,
+        "Swallow_v2": 39.06,
+        "TikTok": 17.68,
+        "WFCAT": 16.35,
+        "XGB_BASE128": 25.64
+      },
+      "WFCAT": {
+        "Micro": 29.87,
+        "VarCNN_dir": 40.71,
+        "RoFiRe_10x": 27.93,
+        "DF": 36.01,
+        "NetCLR": 27.99,
+        "Swallow_v2": 25.78,
+        "TikTok": 16.35,
+        "WFCAT": 3.72,
+        "XGB_BASE128": 17.67
+      },
+      "XGB_BASE128": {
+        "Micro": 49.83,
+        "VarCNN_dir": 48.45,
+        "RoFiRe_10x": 45.18,
+        "DF": 44.11,
+        "NetCLR": 33.71,
+        "Swallow_v2": 39.35,
+        "TikTok": 25.64,
+        "WFCAT": 17.67,
+        "XGB_BASE128": 23.33
+      }
+    },
+    "pairs_28_improved_by_xgb": 28,
+    "pairs_28_total": 28,
+    "mean_3way_delta_pp": 5.16,
+    "min_3way_delta_pp": 2.05,
+    "max_3way_delta_pp": 15.21,
+    "best_2deep": [
+      57.01,
+      "Micro+VarCNN_dir"
+    ],
+    "best_3way": [
+      59.06,
+      "Micro+VarCNN_dir+XGB"
+    ]
+  }
+}

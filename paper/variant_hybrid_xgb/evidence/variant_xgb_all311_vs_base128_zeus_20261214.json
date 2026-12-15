@@ -1,0 +1,109 @@
+{
+  "n_dev_traces": 57916,
+  "n_all311_features": 313,
+  "n_base128_features": 128,
+  "timing": {
+    "all311_fit_s": 48.04,
+    "all311_inf_ms_per_trace": 0.0094,
+    "base128_fit_s": 17.13,
+    "base128_inf_ms_per_trace": 0.0097
+  },
+  "standalone": {
+    "09B": {
+      "all311_acc": 85.18,
+      "base128_retrain_acc": 82.34,
+      "base128_frozen_npz_acc": 82.48
+    },
+    "10B_DEV_FROZEN": {
+      "all311_acc": 32.55,
+      "base128_retrain_acc": 24.04,
+      "base128_frozen_npz_acc": 23.33
+    }
+  },
+  "fused_50_50_comparison": {
+    "09B": {
+      "Micro": {
+        "with_all311": 97.26,
+        "with_base128": 97.1,
+        "diff_base128_minus_all311": -0.16
+      },
+      "VarCNN_dir": {
+        "with_all311": 94.87,
+        "with_base128": 94.4,
+        "diff_base128_minus_all311": -0.47
+      },
+      "RoFiRe_10x": {
+        "with_all311": 95.94,
+        "with_base128": 95.67,
+        "diff_base128_minus_all311": -0.27
+      },
+      "DF": {
+        "with_all311": 95.87,
+        "with_base128": 95.41,
+        "diff_base128_minus_all311": -0.46
+      },
+      "NetCLR": {
+        "with_all311": 95.35,
+        "with_base128": 94.84,
+        "diff_base128_minus_all311": -0.51
+      },
+      "Swallow_v2": {
+        "with_all311": 96.18,
+        "with_base128": 95.88,
+        "diff_base128_minus_all311": -0.3
+      },
+      "TikTok": {
+        "with_all311": 95.69,
+        "with_base128": 95.4,
+        "diff_base128_minus_all311": -0.29
+      },
+      "WFCAT": {
+        "with_all311": 97.6,
+        "with_base128": 97.51,
+        "diff_base128_minus_all311": -0.1
+      }
+    },
+    "10B_DEV_FROZEN": {
+      "Micro": {
+        "with_all311": 52.52,
+        "with_base128": 49.83,
+        "diff_base128_minus_all311": -2.69
+      },
+      "VarCNN_dir": {
+        "with_all311": 52.39,
+        "with_base128": 48.45,
+        "diff_base128_minus_all311": -3.94
+      },
+      "RoFiRe_10x": {
+        "with_all311": 51.99,
+        "with_base128": 45.18,
+        "diff_base128_minus_all311": -6.81
+      },
+      "DF": {
+        "with_all311": 49.56,
+        "with_base128": 44.11,
+        "diff_base128_minus_all311": -5.45
+      },
+      "NetCLR": {
+        "with_all311": 36.93,
+        "with_base128": 33.71,
+        "diff_base128_minus_all311": -3.22
+      },
+      "Swallow_v2": {
+        "with_all311": 43.09,
+        "with_base128": 39.35,
+        "diff_base128_minus_all311": -3.74
+      },
+      "TikTok": {
+        "with_all311": 32.64,
+        "with_base128": 25.64,
+        "diff_base128_minus_all311": -7.01
+      },
+      "WFCAT": {
+        "with_all311": 23.37,
+        "with_base128": 17.67,
+        "diff_base128_minus_all311": -5.7
+      }
+    }
+  }
+}
