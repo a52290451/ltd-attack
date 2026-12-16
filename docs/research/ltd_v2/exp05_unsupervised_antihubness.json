@@ -1,0 +1,461 @@
+{
+  "A3_Unsup_PerDay_QuantileAlign_standalone": {
+    "09B": {
+      "XGB_raw": {
+        "top1": 84.75,
+        "macro_f1": 84.61,
+        "top5": 98.39,
+        "mrr": 90.75,
+        "max_hub_ratio": 1.38
+      },
+      "XGB_QAlign": {
+        "top1": 82.73,
+        "macro_f1": 82.59,
+        "top5": 98.31,
+        "mrr": 89.56,
+        "max_hub_ratio": 1.42
+      },
+      "CosineMLP_QAlign": {
+        "top1": 83.8,
+        "macro_f1": 83.38,
+        "top5": 98.65,
+        "mrr": 90.27,
+        "max_hub_ratio": 1.68
+      },
+      "LTD_QAlign_Macro": {
+        "top1": 86.51,
+        "macro_f1": 86.37,
+        "top5": 99.11,
+        "mrr": 92.05,
+        "max_hub_ratio": 1.33
+      }
+    },
+    "FutureB": {
+      "XGB_raw": {
+        "top1": 31.7,
+        "macro_f1": 28.8,
+        "top5": 66.94,
+        "mrr": 47.69,
+        "max_hub_ratio": 4.41
+      },
+      "XGB_QAlign": {
+        "top1": 30.22,
+        "macro_f1": 29.91,
+        "top5": 71.02,
+        "mrr": 47.98,
+        "max_hub_ratio": 2.63
+      },
+      "CosineMLP_QAlign": {
+        "top1": 20.5,
+        "macro_f1": 18.42,
+        "top5": 54.32,
+        "mrr": 35.59,
+        "max_hub_ratio": 6.87
+      },
+      "LTD_QAlign_Macro": {
+        "top1": 29.18,
+        "macro_f1": 27.16,
+        "top5": 69.5,
+        "mrr": 46.81,
+        "max_hub_ratio": 3.27
+      }
+    }
+  },
+  "FutureB_hybrids_and_AntiHubness": {
+    "Micro_standalone": {
+      "raw": {
+        "top1": 43.12,
+        "macro_f1": 44.13,
+        "top5": 72.39,
+        "mrr": 56.15,
+        "max_hub_ratio": 5.32
+      },
+      "causal_EMA": {
+        "top1": 39.77,
+        "macro_f1": 40.33,
+        "top5": 61.74,
+        "mrr": 50.29,
+        "max_hub_ratio": 3.86
+      },
+      "sinkhorn_day": {
+        "top1": 46.34,
+        "macro_f1": 47.07,
+        "top5": 71.95,
+        "mrr": 58.33,
+        "max_hub_ratio": 2.36
+      }
+    },
+    "VarCNN_standalone": {
+      "raw": {
+        "top1": 44.55,
+        "macro_f1": 42.99,
+        "top5": 80.98,
+        "mrr": 60.21,
+        "max_hub_ratio": 2.81
+      },
+      "causal_EMA": {
+        "top1": 39.55,
+        "macro_f1": 38.6,
+        "top5": 76.43,
+        "mrr": 55.42,
+        "max_hub_ratio": 2.26
+      },
+      "sinkhorn_day": {
+        "top1": 47.08,
+        "macro_f1": 47.12,
+        "top5": 82.97,
+        "mrr": 62.54,
+        "max_hub_ratio": 1.21
+      }
+    },
+    "Micro_plus_XGBraw": {
+      "raw": {
+        "top1": 52.01,
+        "macro_f1": 50.93,
+        "top5": 81.28,
+        "mrr": 65.04,
+        "max_hub_ratio": 4.65
+      },
+      "causal_EMA": {
+        "top1": 44.43,
+        "macro_f1": 43.92,
+        "top5": 73.78,
+        "mrr": 57.79,
+        "max_hub_ratio": 2.78
+      },
+      "sinkhorn_day": {
+        "top1": 55.48,
+        "macro_f1": 55.19,
+        "top5": 85.42,
+        "mrr": 68.59,
+        "max_hub_ratio": 1.88
+      }
+    },
+    "Micro_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 53.17,
+        "macro_f1": 52.78,
+        "top5": 85.83,
+        "mrr": 67.36,
+        "max_hub_ratio": 4.32
+      },
+      "causal_EMA": {
+        "top1": 44.69,
+        "macro_f1": 44.4,
+        "top5": 76.62,
+        "mrr": 58.8,
+        "max_hub_ratio": 2.71
+      },
+      "sinkhorn_day": {
+        "top1": 57.2,
+        "macro_f1": 56.98,
+        "top5": 87.4,
+        "mrr": 70.47,
+        "max_hub_ratio": 1.8
+      }
+    },
+    "VarCNN_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 50.84,
+        "macro_f1": 48.85,
+        "top5": 85.68,
+        "mrr": 65.62,
+        "max_hub_ratio": 2.54
+      },
+      "causal_EMA": {
+        "top1": 41.21,
+        "macro_f1": 40.18,
+        "top5": 78.39,
+        "mrr": 57.24,
+        "max_hub_ratio": 2.13
+      },
+      "sinkhorn_day": {
+        "top1": 53.38,
+        "macro_f1": 53.21,
+        "top5": 87.08,
+        "mrr": 67.82,
+        "max_hub_ratio": 1.17
+      }
+    },
+    "Micro_VarCNN_plus_XGBraw": {
+      "raw": {
+        "top1": 61.44,
+        "macro_f1": 59.6,
+        "top5": 90.35,
+        "mrr": 73.75,
+        "max_hub_ratio": 2.6
+      },
+      "causal_EMA": {
+        "top1": 48.58,
+        "macro_f1": 47.71,
+        "top5": 81.35,
+        "mrr": 62.92,
+        "max_hub_ratio": 1.85
+      },
+      "sinkhorn_day": {
+        "top1": 64.05,
+        "macro_f1": 63.7,
+        "top5": 91.48,
+        "mrr": 75.93,
+        "max_hub_ratio": 1.26
+      }
+    },
+    "Micro_VarCNN_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 61.05,
+        "macro_f1": 59.35,
+        "top5": 90.01,
+        "mrr": 73.5,
+        "max_hub_ratio": 2.35
+      },
+      "causal_EMA": {
+        "top1": 48.12,
+        "macro_f1": 47.19,
+        "top5": 80.94,
+        "mrr": 62.46,
+        "max_hub_ratio": 1.93
+      },
+      "sinkhorn_day": {
+        "top1": 63.23,
+        "macro_f1": 62.96,
+        "top5": 90.72,
+        "mrr": 75.21,
+        "max_hub_ratio": 1.21
+      }
+    },
+    "Micro_VarCNN_RoFiRe_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 60.8,
+        "macro_f1": 59.13,
+        "top5": 89.75,
+        "mrr": 73.17,
+        "max_hub_ratio": 2.69
+      },
+      "causal_EMA": {
+        "top1": 47.79,
+        "macro_f1": 46.73,
+        "top5": 80.06,
+        "mrr": 62.07,
+        "max_hub_ratio": 2.12
+      },
+      "sinkhorn_day": {
+        "top1": 62.58,
+        "macro_f1": 62.33,
+        "top5": 90.63,
+        "mrr": 74.76,
+        "max_hub_ratio": 1.25
+      }
+    }
+  },
+  "09B_hybrids_and_AntiHubness": {
+    "Micro_standalone": {
+      "raw": {
+        "top1": 95.0,
+        "macro_f1": 94.82,
+        "top5": 99.02,
+        "mrr": 96.85,
+        "max_hub_ratio": 1.48
+      },
+      "causal_EMA": {
+        "top1": 91.71,
+        "macro_f1": 91.4,
+        "top5": 96.38,
+        "mrr": 93.92,
+        "max_hub_ratio": 1.34
+      },
+      "sinkhorn_day": {
+        "top1": 95.68,
+        "macro_f1": 95.53,
+        "top5": 99.39,
+        "mrr": 97.38,
+        "max_hub_ratio": 1.16
+      }
+    },
+    "VarCNN_standalone": {
+      "raw": {
+        "top1": 91.37,
+        "macro_f1": 91.31,
+        "top5": 98.75,
+        "mrr": 94.62,
+        "max_hub_ratio": 1.38
+      },
+      "causal_EMA": {
+        "top1": 86.02,
+        "macro_f1": 85.89,
+        "top5": 97.11,
+        "mrr": 90.95,
+        "max_hub_ratio": 1.39
+      },
+      "sinkhorn_day": {
+        "top1": 92.18,
+        "macro_f1": 92.08,
+        "top5": 98.9,
+        "mrr": 95.14,
+        "max_hub_ratio": 1.12
+      }
+    },
+    "Micro_plus_XGBraw": {
+      "raw": {
+        "top1": 97.24,
+        "macro_f1": 97.19,
+        "top5": 99.64,
+        "mrr": 98.34,
+        "max_hub_ratio": 1.29
+      },
+      "causal_EMA": {
+        "top1": 87.51,
+        "macro_f1": 87.27,
+        "top5": 97.44,
+        "mrr": 91.91,
+        "max_hub_ratio": 1.25
+      },
+      "sinkhorn_day": {
+        "top1": 97.64,
+        "macro_f1": 97.55,
+        "top5": 99.82,
+        "mrr": 98.63,
+        "max_hub_ratio": 1.13
+      }
+    },
+    "Micro_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 97.34,
+        "macro_f1": 97.27,
+        "top5": 99.83,
+        "mrr": 98.48,
+        "max_hub_ratio": 1.35
+      },
+      "causal_EMA": {
+        "top1": 88.44,
+        "macro_f1": 88.2,
+        "top5": 97.69,
+        "mrr": 92.57,
+        "max_hub_ratio": 1.25
+      },
+      "sinkhorn_day": {
+        "top1": 97.77,
+        "macro_f1": 97.7,
+        "top5": 99.88,
+        "mrr": 98.74,
+        "max_hub_ratio": 1.15
+      }
+    },
+    "VarCNN_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 94.76,
+        "macro_f1": 94.69,
+        "top5": 99.64,
+        "mrr": 96.88,
+        "max_hub_ratio": 1.4
+      },
+      "causal_EMA": {
+        "top1": 87.36,
+        "macro_f1": 87.22,
+        "top5": 97.73,
+        "mrr": 91.9,
+        "max_hub_ratio": 1.26
+      },
+      "sinkhorn_day": {
+        "top1": 94.68,
+        "macro_f1": 94.61,
+        "top5": 99.57,
+        "mrr": 96.82,
+        "max_hub_ratio": 1.08
+      }
+    },
+    "Micro_VarCNN_plus_XGBraw": {
+      "raw": {
+        "top1": 97.4,
+        "macro_f1": 97.34,
+        "top5": 99.8,
+        "mrr": 98.46,
+        "max_hub_ratio": 1.46
+      },
+      "causal_EMA": {
+        "top1": 89.73,
+        "macro_f1": 89.53,
+        "top5": 97.93,
+        "mrr": 93.41,
+        "max_hub_ratio": 1.21
+      },
+      "sinkhorn_day": {
+        "top1": 96.95,
+        "macro_f1": 96.86,
+        "top5": 99.81,
+        "mrr": 98.24,
+        "max_hub_ratio": 1.11
+      }
+    },
+    "Micro_VarCNN_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 97.37,
+        "macro_f1": 97.31,
+        "top5": 99.86,
+        "mrr": 98.47,
+        "max_hub_ratio": 1.5
+      },
+      "causal_EMA": {
+        "top1": 89.77,
+        "macro_f1": 89.59,
+        "top5": 98.01,
+        "mrr": 93.43,
+        "max_hub_ratio": 1.22
+      },
+      "sinkhorn_day": {
+        "top1": 96.83,
+        "macro_f1": 96.73,
+        "top5": 99.83,
+        "mrr": 98.19,
+        "max_hub_ratio": 1.1
+      }
+    },
+    "Micro_VarCNN_RoFiRe_plus_LTD_QAlign": {
+      "raw": {
+        "top1": 97.17,
+        "macro_f1": 97.13,
+        "top5": 99.84,
+        "mrr": 98.36,
+        "max_hub_ratio": 1.58
+      },
+      "causal_EMA": {
+        "top1": 90.08,
+        "macro_f1": 89.93,
+        "top5": 98.01,
+        "mrr": 93.59,
+        "max_hub_ratio": 1.21
+      },
+      "sinkhorn_day": {
+        "top1": 96.79,
+        "macro_f1": 96.69,
+        "top5": 99.78,
+        "mrr": 98.12,
+        "max_hub_ratio": 1.11
+      }
+    }
+  },
+  "A4_Imbalanced_StressTest_FutureB": {
+    "n_traces": 14042,
+    "raw": {
+      "top1": 62.39,
+      "macro_f1": 58.43,
+      "top5": 90.23,
+      "mrr": 74.53,
+      "max_hub_ratio": 2.51
+    },
+    "causal_EMA": {
+      "top1": 51.0,
+      "macro_f1": 48.37,
+      "top5": 82.85,
+      "mrr": 64.92,
+      "max_hub_ratio": 1.81
+    },
+    "sinkhorn_day": {
+      "top1": 61.5,
+      "macro_f1": 59.37,
+      "top5": 89.94,
+      "mrr": 73.94,
+      "max_hub_ratio": 1.32
+    }
+  },
+  "elapsed_s": 144.33
+}
